@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SJ Animal Solution – Dairy & Breeding Manager</title>
+<style>
+:root{font-family:system-ui,-apple-system,Arial,sans-serif;color:#17212b;background:#f3f6f8}
+body{margin:0}header{background:#075985;color:white;padding:16px}header h1{font-size:20px;margin:0 0 4px}
+main{max-width:900px;margin:auto;padding:14px}.card{background:white;border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 1px 5px #0001}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:16px;margin:14px 0 8px}
+input,select,textarea,button{font:inherit;padding:10px;border:1px solid #cbd5e1;border-radius:8px;width:100%;box-sizing:border-box;margin:5px 0}
+button{background:#075985;color:white;border:0;font-weight:600;cursor:pointer}button.secondary{background:#e2e8f0;color:#17212b}button.danger{background:#b91c1c}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.animal{border:1px solid #dbe3ea;border-radius:10px;padding:12px;margin:8px 0}
+.small{font-size:13px;color:#526170}.hidden{display:none!important}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row button{width:auto;flex:1}
+#status{padding:9px;border-radius:8px;background:#e0f2fe;color:#075985;white-space:pre-wrap}
+nav{display:flex;gap:8px;flex-wrap:wrap}nav button{width:auto}
+</style>
+</head>
+<body>
+<header><h1>SJ Animal Solution</h1><div>Dairy & Breeding Manager</div></header>
+<main>
+<div id="status">अ‍ॅप सुरू होत आहे...</div>
+<section id="auth" class="card hidden">
+<h2>Login / Sign Up</h2>
+<input id="email" type="email" placeholder="ई-मेल पत्ता">
+<input id="password" type="password" placeholder="पासवर्ड (किमान 6 अक्षरे)">
+<div class="row"><button id="loginBtn">Login</button><button id="signupBtn" class="secondary">नवीन खाते तयार करा (Sign Up)</button></div>
+<p class="small">नवीन वापरकर्त्याने स्वतःचे खाते तयार करावे. पासवर्ड कोणालाही सांगू नका.</p>
+</section>
+<section id="app" class="hidden">
+<div class="card">
+<div class="row"><div style="flex:1"><b id="who"></b><div id="role" class="small"></div></div><button id="logoutBtn" class="secondary">Logout</button></div>
+<nav><button id="animalsTab">जनावरे</button><button id="addTab">नवीन जनावर</button><button id="usersTab" class="hidden">Users (Admin)</button></nav>
+</div>
+<section id="animalList" class="card"><h2>जनावरांची यादी</h2><div id="animals"></div></section>
+<section id="addAnimal" class="card hidden"><h2>नवीन जनावराची नोंद</h2>
+<div class="grid">
+<input id="tag" placeholder="जनावर ID / टॅग क्रमांक">
+<select id="species"><option value="गाय">गाय</option><option value="म्हैस">म्हैस</option></select>
+<input id="breed" placeholder="जात / Breed"><input id="color" placeholder="रंग">
+<input id="age" placeholder="वय"><input id="owner" placeholder="मालकाचे नाव">
+<input id="phone" placeholder="मोबाईल नंबर"><input id="dob" type="date" aria-label="जन्मतारीख">
+<input id="dam" placeholder="आई / Dam ID"><input id="sire" placeholder="वडील / Bull ID">
+</div><button id="saveAnimal">जनावर Save करा</button></section>
+<section id="detail" class="card hidden"><button id="backBtn" class="secondary">← यादीकडे परत</button><h2 id="detailTitle">जनावर</h2><div id="detailInfo" class="small"></div>
+<h3>प्रजनन नोंद (Heat / AI / PD / Calving)</h3>
+<div class="grid">
+<select id="eventType"><option>Heat</option><option>AI</option><option>PD</option><option>Expected Calving</option><option>Actual Calving</option><option>Vaccination</option><option>Treatment Follow-up</option></select>
+<input id="eventDate" type="date"><input id="eventResult" placeholder="निकाल / तपशील">
+<input id="bullInfo" placeholder="वीर्य / बैल तपशील (AI साठी)">
+</div><button id="saveEvent">नोंद Save करा</button><div id="events"></div>
+<h3>दूध नोंद (सकाळ / संध्याकाळ)</h3>
+<div class="grid"><input id="milkDate" type="date"><input id="milkAm" type="number" step="0.1" placeholder="सकाळचे दूध (लिटर)"><input id="milkPm" type="number" step="0.1" placeholder="संध्याकाळचे दूध (लिटर)"></div>
+<button id="saveMilk">दूध नोंद Save करा</button><div id="milkSummary"></div><div id="milkRows"></div>
+<h3>रिमाइंडर</h3><div id="reminders" class="small"></div>
+</section>
+<section id="adminUsers" class="card hidden"><h2>सर्व Users (Admin)</h2><div id="userRows"></div></section>
+</section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, query, where, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey:"AIzaSyC4WGeICFDmRHgDLF-oKT-shM4l_Pxfzn4",
+ authDomain:"sj-animal-solution.firebaseapp.com",
+ projectId:"sj-animal-solution",
+ storageBucket:"sj-animal-solution.firebasestorage.app",
+ messagingSenderId:"478699246685",
+ appId:"1:478699246685:web:b663b950d42fd5b9f469b4",
+ measurementId:"G-LQT3PJD3KM"
+};
+const ADMIN_UID="k0oRBZ8nUHQlo4NurMkKof6HnUG3";
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let currentUser=null, isAdmin=false, selectedAnimal=null;
+function status(s){$("status").textContent=s}
+function show(id){["animalList","addAnimal","detail","adminUsers"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden")}
+function val(id){return $(id).value.trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,val("email"),val("password"));}catch(e){status("Login अयशस्वी: "+e.message)}};
+$("signupBtn").onclick=async()=>{try{const cred=await createUserWithEmailAndPassword(auth,val("email"),val("password"));await setDoc(doc(db,"users",cred.user.uid),{email:cred.user.email,role:"user",createdAt:serverTimestamp()});status("खाते तयार झाले. आता अ‍ॅप उघडत आहे.");}catch(e){status("Sign Up अयशस्वी: "+e.message)}};
+$("logoutBtn").onclick=()=>signOut(auth);
+$("animalsTab").onclick=()=>{show("animalList");loadAnimals()};
+$("addTab").onclick=()=>show("addAnimal");
+$("usersTab").onclick=()=>{show("adminUsers");loadUsers()};
+$("backBtn").onclick=()=>{show("animalList");loadAnimals()};
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ if(!user){$("auth").classList.remove("hidden");$("app").classList.add("hidden");status("Login करा किंवा नवीन खाते तयार करा.");return}
+ $("auth").classList.add("hidden");$("app").classList.remove("hidden");
+ try{
+  const ref=doc(db,"users",user.uid), snap=await getDoc(ref);
+  if(!snap.exists() && user.uid!==ADMIN_UID) await setDoc(ref,{email:user.email,role:"user",createdAt:serverTimestamp()});
+  const profile=(await getDoc(ref)).data()||{};
+  isAdmin=user.uid===ADMIN_UID && profile.role==="admin";
+  $("who").textContent=user.email;$("role").textContent=isAdmin?"Admin":"User";
+  $("usersTab").classList.toggle("hidden",!isAdmin);
+  status("Login यशस्वी.");show("animalList");loadAnimals();
+ }catch(e){status("प्रोफाइल वाचता आले नाही: "+e.message)}
+});
+$("saveAnimal").onclick=async()=>{
+ try{
+  const tag=val("tag");if(!tag) return status("जनावर ID आवश्यक आहे.");
+  await addDoc(collection(db,"animals"),{tag,species:val("species"),breed:val("breed"),color:val("color"),age:val("age"),owner:val("owner"),phone:val("phone"),dob:val("dob"),dam:val("dam"),sire:val("sire"),ownerUid:currentUser.uid,ownerEmail:currentUser.email,createdAt:serverTimestamp()});
+  ["tag","breed","color","age","owner","phone","dob","dam","sire"].forEach(x=>$(x).value="");
+  status("जनावराची नोंद सेव्ह झाली.");show("animalList");loadAnimals();
+ }catch(e){status("Save अयशस्वी: "+e.message)}
+};
+async function loadAnimals(){
+ try{
+  const qy=isAdmin?collection(db,"animals"):query(collection(db,"animals"),where("ownerUid","==",currentUser.uid));
+  const snap=await getDocs(qy);$("animals").innerHTML="";
+  if(snap.empty){$("animals").textContent="अजून जनावरांची नोंद नाही.";return}
+  snap.forEach(d=>{const a=d.data(),div=document.createElement("div");div.className="animal";
+   div.innerHTML=`<b>${esc(a.tag)} – ${esc(a.species)}</b><div>${esc(a.breed)} | ${esc(a.owner)}</div><div class="small">${isAdmin?"User: "+esc(a.ownerEmail||""):""} ${esc(a.phone||"")}</div><button>नोंद उघडा</button>`;
+   div.querySelector("button").onclick=()=>openAnimal(d.id,a);$("animals").appendChild(div);
+  });
+ }catch(e){status("यादी लोड झाली नाही: "+e.message)}
+}
+async function openAnimal(id,a){
+ selectedAnimal={id,...a};show("detail");$("detailTitle").textContent=(a.tag||"जनावर")+" – "+(a.species||"");
+ $("detailInfo").textContent=[a.breed,a.color,a.owner,a.phone,a.dob].filter(Boolean).join(" | ");
+ await loadEvents();await loadMilk();await loadReminders();
+}
+$("saveEvent").onclick=async()=>{
+ try{if(!val("eventDate"))return status("तारीख निवडा.");
+ await addDoc(collection(db,"animals",selectedAnimal.id,"events"),{type:val("eventType"),date:val("eventDate"),result:val("eventResult"),bullInfo:val("bullInfo"),createdAt:serverTimestamp()});
+ $("eventResult").value="";$("bullInfo").value="";status("प्रजनन नोंद सेव्ह झाली.");await loadEvents();await loadReminders();
+ }catch(e){status("नोंद सेव्ह झाली नाही: "+e.message)}
+};
+async function loadEvents(){
+ const snap=await getDocs(query(collection(db,"animals",selectedAnimal.id,"events"),orderBy("date","desc")));
+ $("events").innerHTML=snap.empty?"नोंदी नाहीत.":snap.docs.map(d=>{const x=d.data();return `<div class="animal"><b>${esc(x.type)}</b> – ${esc(x.date)}<div>${esc(x.result||"")} ${esc(x.bullInfo||"")}</div></div>`}).join("");
+}
+$("saveMilk").onclick=async()=>{
+ try{const date=val("milkDate");if(!date)return status("दूध नोंदीची तारीख निवडा.");
+ const am=Number(val("milkAm")||0),pm=Number(val("milkPm")||0);
+ await setDoc(doc(db,"animals",selectedAnimal.id,"milk",date),{date,am,pm,total:am+pm,createdAt:serverTimestamp()});
+ $("milkAm").value="";$("milkPm").value="";status("दूध नोंद सेव्ह झाली.");await loadMilk();
+ }catch(e){status("दूध नोंद सेव्ह झाली नाही: "+e.message)}
+};
+async function loadMilk(){
+ const snap=await getDocs(query(collection(db,"animals",selectedAnimal.id,"milk"),orderBy("date","desc")));
+ let total=0; snap.forEach(d=>total+=Number(d.data().total||0));
+ $("milkSummary").innerHTML=`<b>नोंदवलेल्या दिवसांचे एकूण दूध: ${total.toFixed(1)} लिटर</b>`;
+ $("milkRows").innerHTML=snap.empty?"दूध नोंदी नाहीत.":snap.docs.slice(0,30).map(d=>{const x=d.data();return `<div class="small">${esc(x.date)} — सकाळ ${x.am||0} L + संध्याकाळ ${x.pm||0} L = <b>${x.total||0} L</b></div>`}).join("");
+}
+async function loadReminders(){
+ const snap=await getDocs(collection(db,"animals",selectedAnimal.id,"events"));const today=new Date();today.setHours(0,0,0,0);
+ const reminders=[];
+ snap.forEach(d=>{const x=d.data();if(x.type==="AI"&&x.date){const dt=new Date(x.date+"T00:00:00");dt.setDate(dt.getDate()+21);if(dt>=today)reminders.push("AI नंतर 21 दिवसांची Heat तपासणी: "+dt.toLocaleDateString("en-IN"))}
+ if(x.type==="Expected Calving"&&x.date){const dt=new Date(x.date+"T00:00:00");if(dt>=today)reminders.push("अपेक्षित विणीची तारीख: "+dt.toLocaleDateString("en-IN"))}});
+ $("reminders").textContent=reminders.length?reminders.join("\n"):"सध्या नोंदवलेल्या तारखांवरून आगामी रिमाइंडर नाही.";
+}
+async function loadUsers(){
+ try{const snap=await getDocs(collection(db,"users"));$("userRows").innerHTML=snap.empty?"Users नाहीत.":snap.docs.map(d=>`<div class="animal">${esc(d.data().email||d.id)} — ${esc(d.data().role||"user")}</div>`).join("")}
+ catch(e){status("Users लोड झाले नाहीत: "+e.message)}
+}
+</script>
+</body></html>
