@@ -31,7 +31,7 @@ nav{display:flex;gap:8px;flex-wrap:wrap}nav button{width:auto;flex:1;min-width:1
 <p class="small">पासवर्ड कोणालाही सांगू नका.</p></section>
 <section id="app" class="hidden">
 <div class="card"><div class="row"><div style="flex:1"><b id="who"></b><div id="role" class="small"></div></div><button id="logoutBtn" class="secondary">Logout</button></div>
-<nav><button id="planTab">आजचा Action Plan</button><button id="animalsTab">जनावरे</button><button id="addTab">नवीन जनावर</button><button id="usersTab" class="hidden">Users (Admin)</button></nav></div>
+<nav><button id="planTab">आजचा Action Plan</button><button id="animalsTab">जनावरे</button><button id="addTab">नवीन जनावर</button><button id="reportTab">Custom Report</button><button id="usersTab" class="hidden">Users (Admin)</button></nav></div>
 <section id="actionPlan" class="card"><h2>आजचा Action Plan</h2><div class="statgrid">
 <div class="stat">Repeat Heat <b id="countHeat">0</b><span class="small">हिट तपासणी</span></div>
 <div class="stat">PD Due <b id="countPd">0</b><span class="small">गर्भ तपासणी</span></div>
@@ -50,13 +50,25 @@ nav{display:flex;gap:8px;flex-wrap:wrap}nav button{width:auto;flex:1;min-width:1
 <h2 id="detailTitle">जनावर</h2><div id="detailInfo" class="small"></div><button id="editAnimalBtn" class="secondary">जनावराची माहिती Edit करा</button>
 <h3>प्रजनन नोंद (Heat / AI / PD / Calving)</h3><div class="grid">
 <select id="eventType"><option>Heat</option><option>AI</option><option>PD</option><option>Expected Calving</option><option>Actual Calving</option><option>Vaccination</option><option>Treatment Follow-up</option></select>
-<input id="eventDate" type="date"><input id="eventResult" placeholder="निकाल / तपशील (PD साठी Positive / Negative)"><input id="bullInfo" placeholder="वीर्य / बैल तपशील (AI साठी)">
+<input id="eventDate" type="date"><input id="eventResult" placeholder="तपशील / निकाल" ><select id="pdResult" class="hidden"><option value="">निवडा (Blank)</option><option value="Pregnant">Pregnant</option><option value="MT">MT</option></select><input id="bullInfo" placeholder="वीर्य / बैल तपशील (AI साठी)">
 </div><div class="row"><button id="saveEvent">नोंद Save करा</button><button id="cancelEventEdit" class="secondary hidden">Edit रद्द</button></div><div id="events"></div>
 <h3>दूध नोंद (सकाळ / संध्याकाळ)</h3><div class="grid"><input id="milkDate" type="date"><input id="milkAm" type="number" step="0.1" placeholder="सकाळचे दूध (लिटर)"><input id="milkPm" type="number" step="0.1" placeholder="संध्याकाळचे दूध (लिटर)"></div>
 <div class="row"><button id="saveMilk">दूध नोंद Save करा</button><button id="cancelMilkEdit" class="secondary hidden">Edit रद्द</button></div><div id="milkSummary"></div><div id="milkRows"></div>
 <h3>स्वतःचा रिमाइंडर जोडा</h3><div class="grid"><input id="customTitle" placeholder="रिमाइंडरचे नाव"><input id="customDate" type="date"><input id="customNote" placeholder="तपशील"></div><button id="saveCustom">रिमाइंडर Save करा</button><div id="customRows"></div>
 <h3>या जनावराचे रिमाइंडर</h3><div id="reminders" class="small"></div>
 </section>
+<section id="customReport" class="card hidden"><h2>Custom Report / कस्टम रिपोर्ट</h2>
+<p class="small">तुमच्या निवडीनुसार जनावरांच्या Heat, AI, PD, Calving, Vaccination, Treatment, दूध आणि स्वतःच्या Reminder नोंदींचा रिपोर्ट तयार करा.</p>
+<h3>फिल्टर</h3><div class="grid">
+<label>पासून तारीख<input id="reportFrom" type="date"></label><label>पर्यंत तारीख<input id="reportTo" type="date"></label>
+<label>नोंदीचा प्रकार<select id="reportType"><option value="all">सर्व नोंदी</option><option>Heat</option><option>AI</option><option>PD</option><option>Expected Calving</option><option>Actual Calving</option><option>Vaccination</option><option>Treatment Follow-up</option><option>Milk</option><option>Custom Reminder</option></select></label>
+<label>जनावर<select id="reportAnimal"><option value="all">सर्व जनावरे</option></select></label>
+<label>क्रमवारी लावा<select id="reportSort"><option value="date">तारीख</option><option value="tag">जनावर क्रमांक</option><option value="owner">मालकाचे नाव</option><option value="type">नोंदीचा प्रकार</option></select></label>
+<label>क्रमवारी<select id="reportOrder"><option value="asc">Ascending (लहान ते मोठे / जुनी ते नवी)</option><option value="desc">Descending (मोठे ते लहान / नवी ते जुनी)</option></select></label>
+</div><h3>रिपोर्टमध्ये दाखवायचे कॉलम निवडा</h3><div class="grid" id="reportColumns">
+<label><input type="checkbox" value="tag" checked> जनावर क्रमांक</label><label><input type="checkbox" value="species" checked> गाय / म्हैस</label><label><input type="checkbox" value="owner" checked> मालकाचे नाव</label><label><input type="checkbox" value="date" checked> तारीख</label><label><input type="checkbox" value="type" checked> नोंदीचा प्रकार</label><label><input type="checkbox" value="result" checked> निकाल / तपशील</label><label><input type="checkbox" value="bull" checked> वीर्य / बैल तपशील</label><label><input type="checkbox" value="am"> सकाळचे दूध</label><label><input type="checkbox" value="pm"> संध्याकाळचे दूध</label><label><input type="checkbox" value="total"> एकूण दूध</label>
+</div><div class="row"><button id="makeReport">रिपोर्ट तयार करा</button><button id="downloadReport" class="secondary">CSV डाउनलोड</button><button id="printReport" class="secondary">Print</button></div>
+<div id="reportCount" class="small"></div><div id="reportTable" style="overflow-x:auto"></div></section>
 <section id="adminUsers" class="card hidden"><h2>सर्व Users (Admin)</h2><div id="userRows"></div></section>
 </section></main>
 <script type="module">
@@ -72,7 +84,7 @@ function val(id){return $(id).value.trim()}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function show(id){["actionPlan","animalList","addAnimal","detail","adminUsers"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden")}
 function dateAt(s,days=0){if(!s)return null;const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+days);return d}
-function iso(d){return d.toISOString().slice(0,10)}
+function iso(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
 function fmt(d){return d.toLocaleDateString("en-IN")}
 function startToday(){const d=new Date();d.setHours(0,0,0,0);return d}
 function dueItem(a,type,date,detail=""){return {animalId:a.id,tag:a.tag||"नंबर नाही",species:a.species||"",owner:a.owner||"",type,date,detail}}
@@ -84,6 +96,10 @@ $("planTab").onclick=()=>{show("actionPlan");loadActionPlan()};
 $("animalsTab").onclick=()=>{show("animalList");loadAnimals()};
 $("addTab").onclick=()=>startNewAnimal();
 $("usersTab").onclick=()=>{show("adminUsers");loadUsers()};
+$("reportTab").onclick=()=>{show("customReport");prepareReportAnimals()};
+$("makeReport").onclick=makeCustomReport;
+$("downloadReport").onclick=downloadCustomReport;
+$("printReport").onclick=()=>window.print();
 $("backBtn").onclick=()=>{show("animalList");loadAnimals()};
 $("editAnimalBtn").onclick=()=>{const a=selectedAnimal;editingAnimalId=a.id;["tag","species","breed","color","age","owner","phone","dob","dam","sire"].forEach(k=>$(k).value=a[k]||"");$("animalFormTitle").textContent="जनावराची माहिती Edit करा";$("saveAnimal").textContent="बदल Save करा";$("cancelAnimalEdit").classList.remove("hidden");show("addAnimal")};
 $("cancelAnimalEdit").onclick=()=>startNewAnimal();
@@ -94,17 +110,112 @@ $("auth").classList.add("hidden");$("app").classList.remove("hidden");try{const 
 async function fetchAnimals(){const qy=isAdmin?collection(db,"animals"):query(collection(db,"animals"),where("ownerUid","==",currentUser.uid));const s=await getDocs(qy);allAnimals=s.docs.map(d=>({id:d.id,...d.data()}));return allAnimals}
 async function loadAnimals(){try{await fetchAnimals();$("animals").innerHTML="";if(!allAnimals.length){$("animals").textContent="अजून जनावरांची नोंद नाही.";return}allAnimals.forEach(a=>{const div=document.createElement("div");div.className="animal";div.innerHTML=`<b>${esc(a.tag)} – ${esc(a.species)}</b><div>${esc(a.breed)} | ${esc(a.owner)}</div><div class="small">${isAdmin?"User: "+esc(a.ownerEmail||""):""} ${esc(a.phone||"")}</div><button>नोंद उघडा</button>`;div.querySelector("button").onclick=()=>openAnimal(a.id,a);$("animals").appendChild(div)})}catch(e){status("यादी लोड झाली नाही: "+e.message)}}
 async function openAnimal(id,a){selectedAnimal={id,...a};show("detail");$("detailTitle").textContent=(a.tag||"जनावर")+" – "+(a.species||"");$("detailInfo").textContent=[a.breed,a.color,a.owner,a.phone,a.dob].filter(Boolean).join(" | ");editingEventId=null;editingMilkId=null;await Promise.all([loadEvents(),loadMilk(),loadReminders(),loadCustom()])}
-$("saveEvent").onclick=async()=>{try{if(!val("eventDate"))return status("तारीख निवडा.");const data={type:val("eventType"),date:val("eventDate"),result:val("eventResult"),bullInfo:val("bullInfo"),updatedAt:serverTimestamp()};if(editingEventId)await updateDoc(doc(db,"animals",selectedAnimal.id,"events",editingEventId),data);else await addDoc(collection(db,"animals",selectedAnimal.id,"events"),{...data,createdAt:serverTimestamp()});editingEventId=null;$("saveEvent").textContent="नोंद Save करा";$("cancelEventEdit").classList.add("hidden");$("eventResult").value="";$("bullInfo").value="";status("नोंद सेव्ह झाली.");await Promise.all([loadEvents(),loadReminders(),loadActionPlan()])}catch(e){status("नोंद सेव्ह झाली नाही: "+e.message)}};
-$("cancelEventEdit").onclick=()=>{editingEventId=null;$("saveEvent").textContent="नोंद Save करा";$("cancelEventEdit").classList.add("hidden");$("eventResult").value="";$("bullInfo").value=""};
-async function loadEvents(){const s=await getDocs(query(collection(db,"animals",selectedAnimal.id,"events"),orderBy("date","desc")));$("events").innerHTML=s.empty?"नोंदी नाहीत.":s.docs.map(d=>{const x=d.data();return `<div class="animal"><b>${esc(x.type)}</b> – ${esc(x.date)}<div>${esc(x.result||"")} ${esc(x.bullInfo||"")}</div><div class="row"><button class="secondary" data-edit="${d.id}">Edit</button><button class="danger" data-del="${d.id}">Delete</button></div></div>`}).join("");$("events").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const d=s.docs.find(z=>z.id===b.dataset.edit),x=d.data();editingEventId=d.id;$("eventType").value=x.type;$("eventDate").value=x.date;$("eventResult").value=x.result||"";$("bullInfo").value=x.bullInfo||"";$("saveEvent").textContent="बदल Save करा";$("cancelEventEdit").classList.remove("hidden")});$("events").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("ही नोंद Delete करायची?")){await deleteDoc(doc(db,"animals",selectedAnimal.id,"events",b.dataset.del));await Promise.all([loadEvents(),loadReminders(),loadActionPlan()]);status("नोंद Delete झाली.")}})}
+$("eventType").onchange=()=>{const isPD=val("eventType")==="PD";$("pdResult").classList.toggle("hidden",!isPD);$("eventResult").classList.toggle("hidden",isPD)};
+$("eventType").onchange();
+$("saveEvent").onclick=async()=>{try{if(!val("eventDate"))return status("तारीख निवडा.");const eventKind=val("eventType");const result=eventKind==="PD"?val("pdResult"):val("eventResult");const data={type:eventKind,date:val("eventDate"),result,bullInfo:val("bullInfo"),updatedAt:serverTimestamp()};if(editingEventId)await updateDoc(doc(db,"animals",selectedAnimal.id,"events",editingEventId),data);else await addDoc(collection(db,"animals",selectedAnimal.id,"events"),{...data,createdAt:serverTimestamp()});editingEventId=null;$("saveEvent").textContent="नोंद Save करा";$("cancelEventEdit").classList.add("hidden");$("eventResult").value="";$("pdResult").value="";$("bullInfo").value="";$("eventType").onchange();status("नोंद सेव्ह झाली.");await Promise.all([loadEvents(),loadReminders(),loadActionPlan()])}catch(e){status("नोंद सेव्ह झाली नाही: "+e.message)}};
+$("cancelEventEdit").onclick=()=>{editingEventId=null;$("saveEvent").textContent="नोंद Save करा";$("cancelEventEdit").classList.add("hidden");$("eventResult").value="";$("pdResult").value="";$("bullInfo").value="";$("eventType").onchange()};
+async function loadEvents(){const s=await getDocs(query(collection(db,"animals",selectedAnimal.id,"events"),orderBy("date","desc")));$("events").innerHTML=s.empty?"नोंदी नाहीत.":s.docs.map(d=>{const x=d.data();return `<div class="animal"><b>${esc(x.type)}</b> – ${esc(x.date)}<div>${esc(x.result||"")} ${esc(x.bullInfo||"")}</div><div class="row"><button class="secondary" data-edit="${d.id}">Edit</button><button class="danger" data-del="${d.id}">Delete</button></div></div>`}).join("");$("events").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const d=s.docs.find(z=>z.id===b.dataset.edit),x=d.data();editingEventId=d.id;$("eventType").value=x.type;$("eventDate").value=x.date;$("eventType").onchange();if(x.type==="PD"){$("pdResult").value=/mt/i.test(x.result||"")?"MT":(/pregnant|positive|गाभण|प्रेग्नंट/i.test(x.result||"")?"Pregnant":"")}else{$("eventResult").value=x.result||""}$("bullInfo").value=x.bullInfo||"";$("saveEvent").textContent="बदल Save करा";$("cancelEventEdit").classList.remove("hidden")});$("events").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("ही नोंद Delete करायची?")){await deleteDoc(doc(db,"animals",selectedAnimal.id,"events",b.dataset.del));await Promise.all([loadEvents(),loadReminders(),loadActionPlan()]);status("नोंद Delete झाली.")}})}
 $("saveMilk").onclick=async()=>{try{const date=val("milkDate");if(!date)return status("दूध नोंदीची तारीख निवडा.");const am=Number(val("milkAm")||0),pm=Number(val("milkPm")||0),data={date,am,pm,total:am+pm,updatedAt:serverTimestamp()};await setDoc(doc(db,"animals",selectedAnimal.id,"milk",date),data);if(editingMilkId&&editingMilkId!==date)await deleteDoc(doc(db,"animals",selectedAnimal.id,"milk",editingMilkId));editingMilkId=null;$("saveMilk").textContent="दूध नोंद Save करा";$("cancelMilkEdit").classList.add("hidden");$("milkAm").value="";$("milkPm").value="";status("दूध नोंद सेव्ह झाली.");await loadMilk()}catch(e){status("दूध नोंद सेव्ह झाली नाही: "+e.message)}};
 $("cancelMilkEdit").onclick=()=>{editingMilkId=null;$("saveMilk").textContent="दूध नोंद Save करा";$("cancelMilkEdit").classList.add("hidden");$("milkAm").value="";$("milkPm").value=""};
 async function loadMilk(){const s=await getDocs(query(collection(db,"animals",selectedAnimal.id,"milk"),orderBy("date","desc")));let total=0;s.forEach(d=>total+=Number(d.data().total||0));$("milkSummary").innerHTML=`<b>नोंदवलेल्या दिवसांचे एकूण दूध: ${total.toFixed(1)} लिटर</b>`;$("milkRows").innerHTML=s.empty?"दूध नोंदी नाहीत.":s.docs.slice(0,60).map(d=>{const x=d.data();return `<div class="animal">${esc(x.date)} — सकाळ ${x.am||0} L + संध्याकाळ ${x.pm||0} L = <b>${x.total||0} L</b><div class="row"><button class="secondary" data-editmilk="${esc(d.id)}">Edit</button><button class="danger" data-delmilk="${esc(d.id)}">Delete</button></div></div>`}).join("");$("milkRows").querySelectorAll("[data-editmilk]").forEach(b=>b.onclick=()=>{const x=s.docs.find(z=>z.id===b.dataset.editmilk).data();editingMilkId=b.dataset.editmilk;$("milkDate").value=x.date;$("milkAm").value=x.am;$("milkPm").value=x.pm;$("saveMilk").textContent="बदल Save करा";$("cancelMilkEdit").classList.remove("hidden")});$("milkRows").querySelectorAll("[data-delmilk]").forEach(b=>b.onclick=async()=>{if(confirm("दूध नोंद Delete करायची?")){await deleteDoc(doc(db,"animals",selectedAnimal.id,"milk",b.dataset.delmilk));await loadMilk()}})}
 $("saveCustom").onclick=async()=>{try{if(!val("customTitle")||!val("customDate"))return status("रिमाइंडरचे नाव आणि तारीख द्या.");if(editingCustomId){await updateDoc(doc(db,"animals",selectedAnimal.id,"reminders",editingCustomId),{title:val("customTitle"),date:val("customDate"),note:val("customNote"),updatedAt:serverTimestamp()});editingCustomId=null}else{await addDoc(collection(db,"animals",selectedAnimal.id,"reminders"),{title:val("customTitle"),date:val("customDate"),note:val("customNote"),createdAt:serverTimestamp()})}$("customTitle").value="";$("customDate").value="";$("customNote").value="";$("saveCustom").textContent="रिमाइंडर Save करा";await Promise.all([loadCustom(),loadReminders(),loadActionPlan()]);status("रिमाइंडर सेव्ह झाला.")}catch(e){status("रिमाइंडर सेव्ह झाला नाही: "+e.message)}};
 async function loadCustom(){const s=await getDocs(collection(db,"animals",selectedAnimal.id,"reminders"));$("customRows").innerHTML=s.empty?"स्वतःचे रिमाइंडर नाहीत.":s.docs.map(d=>`<div class="animal">${esc(d.data().title)} — ${esc(d.data().date)} ${esc(d.data().note||"")}<div class="row"><button class="secondary" data-redit="${d.id}">Edit</button><button class="danger" data-rdel="${d.id}">Delete</button></div></div>`).join("");$("customRows").querySelectorAll("[data-redit]").forEach(b=>b.onclick=()=>{const x=s.docs.find(z=>z.id===b.dataset.redit).data();editingCustomId=b.dataset.redit;$("customTitle").value=x.title||"";$("customDate").value=x.date||"";$("customNote").value=x.note||"";$("saveCustom").textContent="रिमाइंडर बदल Save करा"});$("customRows").querySelectorAll("[data-rdel]").forEach(b=>b.onclick=async()=>{if(confirm("रिमाइंडर Delete करायचा?")){await deleteDoc(doc(db,"animals",selectedAnimal.id,"reminders",b.dataset.rdel));await Promise.all([loadCustom(),loadReminders(),loadActionPlan()])}})}
-async function remindersFor(a){const s=await getDocs(collection(db,"animals",a.id,"events"));const ev=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(x.date||"").localeCompare(y.date||""));const latest=(type)=>ev.filter(x=>x.type===type).at(-1);const ai=latest("AI"),pd=latest("PD"),actual=latest("Actual Calving"),manualExpected=latest("Expected Calving"),items=[];if(ai&&!actual){const positive=pd&&/positive|पॉझिटिव्ह|होय/i.test(pd.result||"");const negative=pd&&/negative|निगेटिव्ह|नाही/i.test(pd.result||"");if(positive){const days=a.species==="म्हैस"?310:280;const expected=manualExpected&&manualExpected.date?dateAt(manualExpected.date):dateAt(ai.date,days);items.push(dueItem(a,"Calving",iso(expected),"PD Positive – अंदाजे विण"))}else if(!pd){const aiDate=dateAt(ai.date);items.push(dueItem(a,"PD",iso(dateAt(aiDate,60)),"AI नंतर 60 दिवस"));items.push(dueItem(a,"Repeat Heat",iso(dateAt(aiDate,21)),"AI नंतर हिट तपासा"))}else if(negative){items.push(dueItem(a,"Repeat Heat",iso(dateAt(pd.date,21)),"PD Negative – पुढील हिट तपासा"))}}const custom=await getDocs(collection(db,"animals",a.id,"reminders"));custom.forEach(d=>{const x=d.data();items.push(dueItem(a,x.title||"Other",x.date,x.note||""))});return items}
+function isPositiveResult(result){return /positive|पॉझिटिव्ह|pregnant|प्रेग्नंट|गाभण/i.test(result||"")}
+function isNegativeResult(result){return /negative|निगेटिव्ह|mt\b|मोकळी|रिकामी|repeat|परत हिट|रीपीट|नाही/i.test(result||"")}
+function recurringHeatDate(baseDate){
+ const base=dateAt(baseDate); if(!base)return null;
+ const today=startToday(); let cycle=1;
+ while(dateAt(base,21*cycle+3)<today)cycle++;
+ return dateAt(base,21*cycle);
+}
+async function remindersFor(a){
+ const snap=await getDocs(collection(db,"animals",a.id,"events"));
+ const ev=snap.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(x.date||"").localeCompare(y.date||""));
+ const latest=(type)=>ev.filter(x=>x.type===type).at(-1);
+ const calving=latest("Actual Calving"), heat=latest("Heat"), ai=latest("AI"), pd=latest("PD"), manualExpected=latest("Expected Calving");
+ const items=[];
+ const after=(event,base)=>!!event&&!!base&&event.date>base.date;
+ const hasCalving=!!calving;
+ const postpartumHeat=hasCalving&&after(heat,calving);
+ const postpartumAI=hasCalving&&after(ai,calving);
+ const effectiveHeat=postpartumHeat?heat:null;
+ const effectiveAI=postpartumAI&&(!effectiveHeat||ai.date>=effectiveHeat.date)?ai:null;
+ const currentAI=ai&&(!calving||ai.date>calving.date)&&(!heat||ai.date>=heat.date)?ai:null;
+ const currentPD=currentAI&&pd&&pd.date>=currentAI.date?pd:null;
+ const positive=currentPD&&isPositiveResult(currentPD.result);
+ const negative=currentPD&&isNegativeResult(currentPD.result);
+
+ // After calving: first heat reminder is 60 days after calving, and remains active until a new heat/AI is recorded.
+ if(hasCalving&&!effectiveHeat&&!effectiveAI){
+   items.push(dueItem(a,"First Heat",iso(dateAt(calving.date,60)),"कॅल्व्हिंगनंतर 60 दिवसांनी पहिली हिट/AI नोंदवा; नोंद होईपर्यंत बाकी"));
+ }
+ // If first heat has been recorded after calving, start the repeating 21-day heat cycle.
+ if(effectiveHeat&&(!effectiveAI||effectiveHeat.date>effectiveAI.date)){
+   items.push(dueItem(a,"Repeat Heat",iso(recurringHeatDate(effectiveHeat.date)),"पहिल्या हिटनंतर 21, 42, 63… दिवसांची सायकल; पुढील Heat/AI नोंद होईपर्यंत"));
+ }
+ // Active AI sequence: PD due 60 days after AI; repeat heat check 21-day cycle until a PD result is recorded.
+ if(currentAI&&!positive&&!negative){
+   items.push(dueItem(a,"PD",iso(dateAt(currentAI.date,60)),"AI नंतर 60 दिवसांनी PD; निकाल नोंदवेपर्यंत बाकी"));
+   items.push(dueItem(a,"Repeat Heat",iso(recurringHeatDate(currentAI.date)),"AI नंतर 21, 42, 63… दिवसांनी हिट तपासा; PD निकाल येईपर्यंत"));
+ }
+ // Negative / MT / repeat result returns to the repeating heat cycle from the PD result date.
+ if(currentAI&&negative){
+   items.push(dueItem(a,"Repeat Heat",iso(recurringHeatDate(currentPD.date)),"PD Negative / MT / Repeat – पुढील हिट/AI नोंदवा"));
+ }
+ // Positive result starts the calving reminder, which remains until Actual Calving is entered.
+ if(currentAI&&positive&&!actualCalvingAfterAI(ev,currentAI)){
+   const days=a.species==="म्हैस"?310:280;
+   const expected=manualExpected&&manualExpected.date&&manualExpected.date>=currentAI.date?dateAt(manualExpected.date):dateAt(currentAI.date,days);
+   items.push(dueItem(a,"Calving",iso(expected),"PD Positive – प्रत्यक्ष कॅल्व्हिंग नोंद होईपर्यंत बाकी"));
+ }
+ const custom=await getDocs(collection(db,"animals",a.id,"reminders"));
+ custom.forEach(d=>{const x=d.data();items.push(dueItem(a,x.title||"Other",x.date,x.note||""))});
+ return items;
+}
+function actualCalvingAfterAI(ev,ai){return ev.some(x=>x.type==="Actual Calving"&&x.date>=ai.date)}
 function cardForItem(i){return `<div class="reminder"><b>${esc(i.tag)} – ${esc(i.species)}</b> <span class="pill">${esc(i.type)}</span><div>${esc(i.date)} ${esc(i.detail)}</div><div class="small">${esc(i.owner)}</div><button data-open="${i.animalId}">जनावर उघडा</button></div>`}
 async function loadReminders(){const items=await remindersFor(selectedAnimal);$("reminders").innerHTML=items.length?items.map(i=>`${esc(i.type)} — ${esc(i.date)} (${esc(i.detail)})`).join("<br>"):"सध्या आगामी रिमाइंडर नाही."}
-async function loadActionPlan(){try{await fetchAnimals();const items=(await Promise.all(allAnimals.map(remindersFor))).flat();const today=iso(startToday()),week=new Date();week.setDate(week.getDate()+7);const weekEnd=iso(week);const overdue=items.filter(i=>i.date<today),todayItems=items.filter(i=>i.date===today),weekItems=items.filter(i=>i.date>today&&i.date<=weekEnd);const allNear=[...overdue,...todayItems,...weekItems];$("countHeat").textContent=items.filter(i=>i.type==="Repeat Heat").length;$("countPd").textContent=items.filter(i=>i.type==="PD").length;$("countCalving").textContent=items.filter(i=>i.type==="Calving").length;$("countOther").textContent=items.filter(i=>!["Repeat Heat","PD","Calving"].includes(i.type)).length;$("dueToday").innerHTML=overdue.length||todayItems.length?[...overdue,...todayItems].sort((a,b)=>a.date.localeCompare(b.date)).map(cardForItem).join(""):"आज किंवा बाकी कामे नाहीत."; $("dueWeek").innerHTML=weekItems.length?weekItems.sort((a,b)=>a.date.localeCompare(b.date)).map(cardForItem).join(""):"पुढील 7 दिवसांत रिमाइंडर नाहीत.";document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{const a=allAnimals.find(x=>x.id===b.dataset.open);if(a)openAnimal(a.id,a)})}catch(e){status("Action Plan लोड झाला नाही: "+e.message)}}
+async function loadActionPlan(){
+ try{
+  await fetchAnimals();
+  const items=(await Promise.all(allAnimals.map(remindersFor))).flat();
+  const todayDate=startToday(),today=iso(todayDate),week=new Date(todayDate);
+  week.setDate(week.getDate()+30);const weekEnd=iso(week);
+  const inWindow=items.filter(i=>{const d=dateAt(i.date);return d&&dateAt(d,-3)<=todayDate&&dateAt(d,3)>=todayDate;});
+  const windowIds=new Set(inWindow.map(i=>i.animalId+"|"+i.type+"|"+i.date));
+  const overdue=items.filter(i=>i.date<today&&!windowIds.has(i.animalId+"|"+i.type+"|"+i.date));
+  const current=[...new Map([...inWindow,...overdue].map(i=>[i.animalId+"|"+i.type,i])).values()];
+  const weekItems=items.filter(i=>i.date>today&&i.date<=weekEnd&&!windowIds.has(i.animalId+"|"+i.type+"|"+i.date));
+  $("countHeat").textContent=items.filter(i=>i.type==="Repeat Heat").length;
+  $("countPd").textContent=items.filter(i=>i.type==="PD").length;
+  $("countCalving").textContent=items.filter(i=>i.type==="Calving").length;
+  $("countOther").textContent=items.filter(i=>!["Repeat Heat","PD","Calving"].includes(i.type)).length;
+  $("dueToday").innerHTML=current.length?current.sort((a,b)=>a.date.localeCompare(b.date)).map(cardForItem).join(""):"आजच्या ±3 दिवसांच्या मुदतीत किंवा बाकी कामे नाहीत.";
+  $("dueWeek").innerHTML=weekItems.length?weekItems.sort((a,b)=>a.date.localeCompare(b.date)).map(cardForItem).join(""):"पुढील 30 दिवसांत रिमाइंडर नाहीत.";
+  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{const a=allAnimals.find(x=>x.id===b.dataset.open);if(a)openAnimal(a.id,a)});
+ }catch(e){status("Action Plan लोड झाला नाही: "+e.message)}
+}
+let reportRows=[];
+const reportLabels={tag:"जनावर क्रमांक",species:"प्रकार",owner:"मालकाचे नाव",date:"तारीख",type:"नोंदीचा प्रकार",result:"निकाल / तपशील",bull:"वीर्य / बैल तपशील",am:"सकाळचे दूध",pm:"संध्याकाळचे दूध",total:"एकूण दूध"};
+async function prepareReportAnimals(){await fetchAnimals();const sel=$("reportAnimal");const old=sel.value||"all";sel.innerHTML='<option value="all">सर्व जनावरे</option>'+allAnimals.map(a=>`<option value="${esc(a.id)}">${esc(a.tag||"नंबर नाही")} – ${esc(a.owner||"")}</option>`).join("");if([...sel.options].some(o=>o.value===old))sel.value=old;}
+async function makeCustomReport(){
+ try{status("कस्टम रिपोर्ट तयार होत आहे...");await fetchAnimals();const chosen=$("reportAnimal").value;const animals=chosen==="all"?allAnimals:allAnimals.filter(a=>a.id===chosen);let rows=[];
+ for(const a of animals){
+  const base={animalId:a.id,tag:a.tag||"",species:a.species||"",owner:a.owner||""};
+  const ev=await getDocs(collection(db,"animals",a.id,"events"));ev.forEach(d=>{const x=d.data();rows.push({...base,date:x.date||"",type:x.type||"Event",result:x.result||x.details||"",bull:x.bull||x.bullInfo||""})});
+  const milk=await getDocs(collection(db,"animals",a.id,"milk"));milk.forEach(d=>{const x=d.data();rows.push({...base,date:x.date||d.id,type:"Milk",result:"",am:x.am??"",pm:x.pm??"",total:x.total??""})});
+  const custom=await getDocs(collection(db,"animals",a.id,"reminders"));custom.forEach(d=>{const x=d.data();rows.push({...base,date:x.date||"",type:"Custom Reminder",result:[x.title,x.note].filter(Boolean).join(" – ")})});
+ }
+ const from=$("reportFrom").value,to=$("reportTo").value,type=$("reportType").value;
+ rows=rows.filter(r=>(!from||r.date>=from)&&(!to||r.date<=to)&&(type==="all"||r.type===type));
+ const key=$("reportSort").value,dir=$("reportOrder").value==="asc"?1:-1;
+ rows.sort((a,b)=>String(a[key]??"").localeCompare(String(b[key]??""),"mr",{numeric:true})*dir);
+ reportRows=rows;renderCustomReport();status("कस्टम रिपोर्ट तयार झाला.");
+ }catch(e){status("रिपोर्ट तयार झाला नाही: "+e.message)}
+}
+function selectedReportColumns(){return [...$("reportColumns").querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value)}
+function renderCustomReport(){const cols=selectedReportColumns();$("reportCount").textContent=`एकूण ${reportRows.length} नोंदी मिळाल्या.`;if(!reportRows.length){$("reportTable").innerHTML="निवडलेल्या फिल्टरनुसार नोंदी मिळाल्या नाहीत.";return}$("reportTable").innerHTML=`<table style="border-collapse:collapse;width:100%;font-size:13px"><thead><tr>${cols.map(c=>`<th style="border:1px solid #cbd5e1;padding:7px;text-align:left">${reportLabels[c]}</th>`).join("")}</tr></thead><tbody>${reportRows.map(r=>`<tr>${cols.map(c=>`<td style="border:1px solid #cbd5e1;padding:7px">${esc(r[c]??"")}</td>`).join("")}</tr>`).join("")}</tbody></table>`}
+$("reportColumns").addEventListener("change",()=>{if(reportRows.length)renderCustomReport()});
+function downloadCustomReport(){const cols=selectedReportColumns();if(!reportRows.length)return status("आधी रिपोर्ट तयार करा.");if(!cols.length)return status("किमान एक कॉलम निवडा.");const quote=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const csv=[cols.map(c=>quote(reportLabels[c])).join(","),...reportRows.map(r=>cols.map(c=>quote(r[c])).join(","))].join("\r\n");const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="SJ_Animal_Custom_Report.csv";a.click();URL.revokeObjectURL(url);}
 async function loadUsers(){try{const s=await getDocs(collection(db,"users"));$("userRows").innerHTML=s.empty?"Users नाहीत.":s.docs.map(d=>`<div class="animal">${esc(d.data().email||d.id)} — ${esc(d.data().role||"user")}</div>`).join("")}catch(e){status("Users लोड झाले नाहीत: "+e.message)}}
 </script></body></html>
