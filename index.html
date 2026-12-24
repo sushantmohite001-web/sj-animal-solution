@@ -15,7 +15,7 @@ button{background:#075985;color:white;border:0;font-weight:600;cursor:pointer}bu
 #status{padding:9px;border-radius:8px;background:#e0f2fe;color:#075985;white-space:pre-wrap;margin:10px 0}
 nav{display:flex;gap:8px;flex-wrap:wrap}nav button{width:auto;flex:1;min-width:105px}
 .statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.stat{background:#eaf2f7;border-radius:10px;padding:12px}.stat b{font-size:24px;display:block}
+.stat{background:#eaf2f7;border-radius:10px;padding:12px;cursor:pointer}.stat:focus{outline:2px solid #075985}.stat b{font-size:24px;display:block}
 .pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#e0f2fe;color:#075985;font-size:12px}
 .reminder{border-left:4px solid #d97706;padding:9px 10px;margin:8px 0;background:#fffaf0;border-radius:6px}
 @media(min-width:650px){.statgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -68,12 +68,12 @@ import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, ad
 const firebaseConfig={apiKey:"AIzaSyC4WGeICFDmRHgDLF-oKT-shM4l_Pxfzn4",authDomain:"sj-animal-solution.firebaseapp.com",projectId:"sj-animal-solution",storageBucket:"sj-animal-solution.firebasestorage.app",messagingSenderId:"478699246685",appId:"1:478699246685:web:b663b950d42fd5b9f469b4",measurementId:"G-LQT3PJD3KM"};
 const ADMIN_UID="k0oRBZ8nUHQlo4NurMkKof6HnUG3";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-let currentUser=null,isAdmin=false,selectedAnimal=null,editingAnimalId=null,editingEventId=null,editingMilkId=null,editingCustomId=null,editingCycleId=null,pendingCalvingId=null,allAnimals=[],farmers=[];
+let currentUser=null,isAdmin=false,selectedAnimal=null,editingAnimalId=null,editingEventId=null,editingMilkId=null,editingCustomId=null,editingCycleId=null,pendingCalvingId=null,allAnimals=[],farmers=[],detailReturnTo="animalList";
 function status(s){$("status").textContent=s}
 function val(id){return $(id).value.trim()}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function show(id){["actionPlan","farmers","animalList","addAnimal","breedingHub","detail","adminUsers"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden")}
-function dateAt(s,days=0){if(!s)return null;const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+days);return d}
+function dateAt(s,days=0){if(!s)return null;const d=s instanceof Date?new Date(s):new Date(String(s).slice(0,10)+"T00:00:00");if(Number.isNaN(d.getTime()))return null;d.setHours(0,0,0,0);d.setDate(d.getDate()+days);return d}
 function iso(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
 function fmt(d){return d.toLocaleDateString("en-IN")}
 function startToday(){const d=new Date();d.setHours(0,0,0,0);return d}
@@ -82,14 +82,14 @@ function openDueItem(item){const a=allAnimals.find(x=>x.id===item.animalId);if(a
 $("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,val("email"),val("password"))}catch(e){status("Login अयशस्वी: "+e.message)}};
 $("signupBtn").onclick=async()=>{try{const c=await createUserWithEmailAndPassword(auth,val("email"),val("password"));await setDoc(doc(db,"users",c.user.uid),{email:c.user.email,role:"user",createdAt:serverTimestamp()});status("खाते तयार झाले.")}catch(e){status("Sign Up अयशस्वी: "+e.message)}};
 $("logoutBtn").onclick=()=>signOut(auth);
-$("planTab").onclick=()=>{show("actionPlan");loadActionPlan()};
+$("planTab").onclick=async()=>{show("actionPlan");await loadActionPlan()};
 $("breedingTab").onclick=async()=>{show("breedingHub");await fetchAnimals();renderBreedingChoices()};
 $("searchBreeding").oninput=()=>renderBreedingChoices();
 $("farmersTab").onclick=()=>{show("farmers");loadFarmers()};
 $("animalsTab").onclick=()=>{show("animalList");loadAnimals()};
 $("addTab").onclick=()=>startNewAnimal();
 $("usersTab").onclick=()=>{show("adminUsers");loadUsers()};
-$("backBtn").onclick=()=>{show("animalList");loadAnimals()};
+$("backBtn").onclick=async()=>{const target=detailReturnTo||"animalList";show(target);if(target==="actionPlan")await loadActionPlan();else if(target==="breedingHub"){await fetchAnimals();renderBreedingChoices()}else await loadAnimals()};
 $("editAnimalBtn").onclick=async()=>{await loadParentOptions();const a=selectedAnimal;editingAnimalId=a.id;["tag","species","breed","color","age","owner","phone","dob","dam","sire","uniqueId","lactation"].forEach(k=>$(k).value=a[k]||"");$("animalFarmer").value=a.farmerId||"";$("sex").value=a.sex||"";$("dam").value=a.damAnimalId||"";$("sire").value=a.sireBullName||a.sire||"";$("animalFormTitle").textContent="पशुधनाची माहिती Edit करा";$("saveAnimal").textContent="बदल Save करा";$("cancelAnimalEdit").classList.remove("hidden");show("addAnimal")};
 $("cancelAnimalEdit").onclick=()=>startNewAnimal();
 async function loadParentOptions(){await fetchAnimals();const dams=allAnimals.filter(a=>a.sex==="Female"||!a.sex);$("dam").innerHTML='<option value="">आई / Dam निवडा (Unique ID)</option>'+dams.map(a=>`<option value="${a.id}">${esc(a.uniqueId||a.tag||a.name)} – ${esc(a.name||a.tag||"")}</option>`).join("")}
@@ -109,7 +109,19 @@ onAuthStateChanged(auth,async user=>{currentUser=user;if(!user){$("auth").classL
 $("auth").classList.add("hidden");$("app").classList.remove("hidden");try{const ref=doc(db,"users",user.uid),snap=await getDoc(ref);if(!snap.exists()&&user.uid!==ADMIN_UID)await setDoc(ref,{email:user.email,role:"user",createdAt:serverTimestamp()});const p=(await getDoc(ref)).data()||{};isAdmin=user.uid===ADMIN_UID&&p.role==="admin";$("who").textContent=user.email;$("role").textContent=isAdmin?"Admin":"User";$("usersTab").classList.toggle("hidden",!isAdmin);status("Login यशस्वी.");await loadFarmers();show("actionPlan");await loadActionPlan()}catch(e){status("प्रोफाइल वाचता आले नाही: "+e.message)}});
 async function fetchAnimals(){const qy=isAdmin?collection(db,"animals"):query(collection(db,"animals"),where("ownerUid","==",currentUser.uid));const s=await getDocs(qy);allAnimals=s.docs.map(d=>({id:d.id,...d.data()}));return allAnimals}
 async function loadAnimals(){try{await fetchAnimals();renderAnimalList()}catch(e){status("यादी लोड झाली नाही: "+e.message)}}
-function renderAnimalList(){const term=(val("searchAnimals")||"").toLowerCase();const farmerFilter=val("filterFarmer");const list=allAnimals.filter(a=>(!farmerFilter||a.farmerId===farmerFilter)&&[a.uniqueId,a.name,a.tag,a.owner,a.farmerName,a.phone,a.farmerPhone].some(x=>String(x||"").toLowerCase().includes(term)));$("animals").innerHTML=list.length?list.map(a=>`<div class="animal"><b>${esc(a.uniqueId||a.tag||"जुनी नोंद")} – ${esc(a.name||a.tag||"पशुधन")} (${esc(a.species||"")})</b><div>${esc(a.breed||"")} | मालक: ${esc(a.farmerName||a.owner||"")}</div><div class="small">${esc(a.farmerPhone||a.phone||"")} ${esc(a.farmerVillage||"")}</div><button data-openanimal="${a.id}">नोंद उघडा</button></div>`).join(""):'जुळणारे पशुधन सापडले नाही.';$("animals").querySelectorAll("[data-openanimal]").forEach(b=>b.onclick=()=>{const a=allAnimals.find(x=>x.id===b.dataset.openanimal);openAnimal(a.id,a)})}
+function renderBreedingChoices(){
+ const term=(val("searchBreeding")||"").trim().toLowerCase();
+ const digits=term.replace(/\D/g,"");
+ const matches=allAnimals.filter(a=>{
+  const fields=[a.uniqueId,a.tag,a.name,a.owner,a.farmerName,a.phone,a.farmerPhone,a.species,a.breed];
+  const textMatch=fields.some(x=>String(x||"").toLowerCase().includes(term));
+  const idMatch=digits.length>0&&String(a.uniqueId||a.tag||"").replace(/\D/g,"").includes(digits);
+  return !term||textMatch||idMatch;
+ }).sort((a,b)=>String(a.uniqueId||a.tag||"").localeCompare(String(b.uniqueId||b.tag||"")));
+ $("breedingAnimalChoices").innerHTML=matches.length?matches.map(a=>`<div class="animal"><b>${esc(a.uniqueId||a.tag||"जुनी नोंद")} – ${esc(a.name||a.tag||"पशुधन")}</b><div>${esc(a.species||"")} | ${esc(a.farmerName||a.owner||"मालक नोंद नाही")} | ${esc(a.farmerPhone||a.phone||"")}</div><button data-breed-open="${a.id}">या पशुधनाचे Breeding Details उघडा</button></div>`).join(""):(term?"या शोधासाठी पशुधन सापडले नाही.":"नोंदणीकृत पशुधन सापडले नाही.");
+ $("breedingAnimalChoices").querySelectorAll("[data-breed-open]").forEach(b=>b.onclick=()=>{const a=allAnimals.find(x=>x.id===b.dataset.breedOpen);if(a){detailReturnTo="breedingHub";openAnimal(a.id,a)}});
+}
+function renderAnimalList(){const term=(val("searchAnimals")||"").toLowerCase();const farmerFilter=val("filterFarmer");const list=allAnimals.filter(a=>(!farmerFilter||a.farmerId===farmerFilter)&&[a.uniqueId,a.name,a.tag,a.owner,a.farmerName,a.phone,a.farmerPhone].some(x=>String(x||"").toLowerCase().includes(term)));$("animals").innerHTML=list.length?list.map(a=>`<div class="animal"><b>${esc(a.uniqueId||a.tag||"जुनी नोंद")} – ${esc(a.name||a.tag||"पशुधन")} (${esc(a.species||"")})</b><div>${esc(a.breed||"")} | मालक: ${esc(a.farmerName||a.owner||"")}</div><div class="small">${esc(a.farmerPhone||a.phone||"")} ${esc(a.farmerVillage||"")}</div><button data-openanimal="${a.id}">नोंद उघडा</button></div>`).join(""):'जुळणारे पशुधन सापडले नाही.';$("animals").querySelectorAll("[data-openanimal]").forEach(b=>b.onclick=()=>{const a=allAnimals.find(x=>x.id===b.dataset.openanimal);if(a){detailReturnTo="animalList";openAnimal(a.id,a)}})}
 $("searchAnimals").oninput=renderAnimalList;$("filterFarmer").onchange=renderAnimalList;
 async function openAnimal(id,a){selectedAnimal={id,...a};show("detail");$("detailTitle").textContent=(a.uniqueId||a.tag||"पशुधन")+" – "+(a.name||a.tag||"")+" – "+(a.species||"");$("detailInfo").textContent=[a.breed,a.color,a.farmerName||a.owner,a.farmerPhone||a.phone,a.farmerVillage,a.dob,a.sex?"लिंग: "+a.sex:"",a.damUniqueId?"आई ID: "+a.damUniqueId:"",a.sireBullName?"वडील / Bull: "+a.sireBullName:""].filter(Boolean).join(" | ");$("dryStatus").value=String(!!a.isDry);editingEventId=null;editingMilkId=null;await Promise.all([loadEvents(),loadMilk(),loadReminders(),loadCustom(),loadBreeding(),loadTreatments()])}
 
@@ -235,7 +247,7 @@ async function remindersFor(a){
  return items;
 }
 function actualCalvingAfterAI(ev,ai){return ev.some(x=>x.type==="Actual Calving"&&x.date>=ai.date)}
-function cardForItem(i){return `<div class="reminder"><b>${esc(i.tag)} – ${esc(i.name)} – ${esc(i.species)}</b> <span class="pill">${esc(i.type)}</span><div>${esc(i.date)} ${esc(i.detail)}</div><div class="small">${esc(i.owner)}</div><button data-open="${i.animalId}">पशुधन उघडा</button></div>`}
+function cardForItem(i){return `<div class="reminder"><b>${esc(i.tag)} – ${esc(i.name)} – ${esc(i.species)}</b> <span class="pill">${esc(i.type)}</span><div>${esc(i.date)} ${esc(i.detail)}</div><div class="small">${esc(i.owner)}</div><button data-open="${i.animalId}">पशुधनाची नोंद उघडा</button></div>`}
 async function loadReminders(){const items=await remindersFor(selectedAnimal);$("reminders").innerHTML=items.length?items.map(i=>`${esc(i.type)} — ${esc(i.date)} (${esc(i.detail)})`).join("<br>"):"सध्या आगामी रिमाइंडर नाही."}
 async function loadActionPlan(){
  try{
@@ -256,9 +268,9 @@ async function loadActionPlan(){
   const dryItems=items.filter(i=>i.type==="Dry Off");$("countDry").textContent=dryItems.length;$("dryOffList").innerHTML=dryItems.length?dryItems.sort((a,b)=>a.date.localeCompare(b.date)).map(cardForItem).join(""):"सध्या दूध बंद करायचे अपेक्षित पशुधन नाही.";
   $("dueToday").innerHTML=current.length?current.sort((a,b)=>a.date.localeCompare(b.date)).map(cardForItem).join(""):"आजच्या ±3 दिवसांच्या मुदतीत किंवा बाकी कामे नाहीत.";
   $("dueWeek").innerHTML=weekItems.length?weekItems.sort((a,b)=>a.date.localeCompare(b.date)).map(cardForItem).join(""):"पुढील 7 दिवसांत रिमाइंडर नाहीत.";
-  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{const a=allAnimals.find(x=>x.id===b.dataset.open);if(a)openAnimal(a.id,a)});wireActionCountCards(items);
+  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{const a=allAnimals.find(x=>x.id===b.dataset.open);if(a){detailReturnTo="actionPlan";openAnimal(a.id,a)}});wireActionCountCards(items);
  }catch(e){status("Action Plan लोड झाला नाही: "+e.message)}
 }
-function wireActionCountCards(items){const defs=[{id:"countHeat",title:"Heat – पहिली / Repeat हिट तपासणी",types:["Repeat Heat","First Heat"]},{id:"countPd",title:"PD Due – गर्भ तपासणी",types:["PD"]},{id:"countCalving",title:"Calving – विण्याची वेळ",types:["Calving"]},{id:"countOther",title:"Other – इतर कामे",types:null},{id:"countDry",title:"Dry Off – दूध बंद करायचे",types:["Dry Off"]}];defs.forEach(d=>{const el=$(d.id).closest(".stat");if(!el)return;el.style.cursor="pointer";el.onclick=()=>{const rows=items.filter(i=>d.types?d.types.includes(i.type):!["Repeat Heat","First Heat","PD","Calving","Dry Off"].includes(i.type));$("actionCountTitle").textContent=d.title+" ("+rows.length+")";$("actionCountRows").innerHTML=rows.length?rows.sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(cardForItem).join(""):"या कामासाठी सध्या पशुधन नाही.";$("actionCountDetails").classList.remove("hidden");$("actionCountDetails").scrollIntoView({behavior:"smooth",block:"start"});document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{const a=allAnimals.find(x=>x.id===b.dataset.open);if(a)openAnimal(a.id,a)})}})}
+function wireActionCountCards(items){const defs=[{id:"countHeat",title:"Heat – पहिली / Repeat हिट तपासणी",types:["Repeat Heat","First Heat"]},{id:"countPd",title:"PD Due – गर्भ तपासणी",types:["PD"]},{id:"countCalving",title:"Calving – विण्याची वेळ",types:["Calving"]},{id:"countOther",title:"Other – इतर कामे",types:null},{id:"countDry",title:"Dry Off – दूध बंद करायचे",types:["Dry Off"]}];defs.forEach(d=>{const el=$(d.id).closest(".stat");if(!el)return;el.style.cursor="pointer";el.title="या कामातील पशुधनाची यादी पाहण्यासाठी क्लिक करा";el.onclick=()=>{const rows=items.filter(i=>d.types?d.types.includes(i.type):!["Repeat Heat","First Heat","PD","Calving","Dry Off"].includes(i.type));$("actionCountTitle").textContent=d.title+" ("+rows.length+")";$("actionCountRows").innerHTML=rows.length?rows.sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(cardForItem).join(""):"या कामासाठी सध्या पशुधन नाही.";$("actionCountDetails").classList.remove("hidden");$("actionCountDetails").scrollIntoView({behavior:"smooth",block:"start"});document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{const a=allAnimals.find(x=>x.id===b.dataset.open);if(a){detailReturnTo="actionPlan";openAnimal(a.id,a)}})}})}
 async function loadUsers(){try{const s=await getDocs(collection(db,"users"));$("userRows").innerHTML=s.empty?"Users नाहीत.":s.docs.map(d=>`<div class="animal">${esc(d.data().email||d.id)} — ${esc(d.data().role||"user")}</div>`).join("")}catch(e){status("Users लोड झाले नाहीत: "+e.message)}}
 </script></body></html>
