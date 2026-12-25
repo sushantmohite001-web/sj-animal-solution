@@ -265,32 +265,29 @@ async function remindersFor(a){
  const hasCalving=!!calving;
  const postpartumHeat=hasCalving&&after(heat,calving);
  const effectiveHeat=postpartumHeat?heat:null;
- // Find the latest AI/ET cycle directly from Breeding Details. Do not cancel its PD
- // reminder just because a later repeat-heat event exists: PD remains due until
- // the PD result for that same breeding cycle is entered.
+ const effectiveAI=ai&&(!calving||ai.date>calving.date)?ai:null;
+ // PD clock is based on the latest AI date linked to this animal tag.
+ // Merge AI event records and Breeding-cycle records; do not let Repeat Heat
+ // records or an empty PD event suppress the pending PD reminder.
  const cycleRecords=cycleSnap.docs.map(d=>({id:d.id,...d.data()}));
- // Use the actual AI date recorded for the animal as the PD clock. Prefer the
- // AI event (which is what Repeat Heat already reads), then its linked cycle.
- const aiCandidates=ev.filter(x=>x.type==="AI"&&x.date&&(!calving||x.date>calving.date));
+ const aiCandidates=[];
+ ev.filter(x=>x.type==="AI"&&x.date&&(!calving||x.date>calving.date)).forEach(x=>aiCandidates.push({type:"AI",date:x.date,cycleId:x.cycleId||"",result:x.result||"AI"}));
  cycleRecords.forEach(c=>{
    const d=c.serviceDate||((c.serviceType==="AI"||c.serviceType==="ET")?c.heatDate:"");
-   if(d&&(!calving||d>calving.date)&&!aiCandidates.some(x=>x.cycleId===c.id))
-     aiCandidates.push({type:"AI",date:d,cycleId:c.id,result:c.serviceType||"AI"});
+   if(d&&["AI","ET"].includes(c.serviceType)&&(!calving||d>calving.date))
+     aiCandidates.push({type:"AI",date:d,cycleId:c.id,result:c.serviceType});
  });
  aiCandidates.sort((x,y)=>(x.date||"").localeCompare(y.date||""));
- const aiRecord=aiCandidates.at(-1)||null;
- const latestCycle=aiRecord?.cycleId?cycleRecords.find(c=>c.id===aiRecord.cycleId):
-   cycleRecords.filter(c=>(c.serviceType==="AI"||c.serviceType==="ET")&&(c.serviceDate||c.heatDate)&&(!calving||(c.serviceDate||c.heatDate)>calving.date)).sort((x,y)=>(x.serviceDate||x.heatDate).localeCompare(y.serviceDate||y.heatDate)).at(-1);
- const currentAI=aiRecord?{date:aiRecord.date,type:"AI",cycleId:aiRecord.cycleId||latestCycle?.id}:
-   (latestCycle?{date:latestCycle.serviceDate||latestCycle.heatDate,type:"AI",cycleId:latestCycle.id}:null);
- const linkedPD=currentAI?.cycleId?ev.find(x=>x.cycleId===currentAI.cycleId&&x.type==="PD"):null;
- const cyclePD=latestCycle?.pdDate?{date:latestCycle.pdDate,result:latestCycle.pdResult||"",cycleId:latestCycle.id}:null;
- const unlinkedPD=ev.filter(x=>x.type==="PD"&&x.date>=currentAI?.date).sort((x,y)=>x.date.localeCompare(y.date)).at(-1);
+ const currentAI=aiCandidates.at(-1)||null;
+ const latestCycle=currentAI?.cycleId?cycleRecords.find(c=>c.id===currentAI.cycleId):
+   cycleRecords.filter(c=>["AI","ET"].includes(c.serviceType)&&(c.serviceDate||c.heatDate)===currentAI?.date).at(-1);
+ const linkedPD=currentAI?.cycleId?ev.filter(x=>x.cycleId===currentAI.cycleId&&x.type==="PD").sort((x,y)=>(x.date||"").localeCompare(y.date||"")).at(-1):null;
+ const cyclePD=latestCycle&&(latestCycle.pdDate||latestCycle.pdResult)?{date:latestCycle.pdDate||"",result:latestCycle.pdResult||"",cycleId:latestCycle.id}:null;
+ const unlinkedPD=currentAI?ev.filter(x=>x.type==="PD"&&x.date&&x.date>=currentAI.date).sort((x,y)=>x.date.localeCompare(y.date)).at(-1):null;
  const currentPD=linkedPD||cyclePD||unlinkedPD||null;
- const positive=currentPD&&isPositiveResult(currentPD.result);
- const negative=currentPD&&isNegativeResult(currentPD.result);
+ const positive=!!(currentPD&&isPositiveResult(currentPD.result));
+ const negative=!!(currentPD&&isNegativeResult(currentPD.result));
  const postpartumAI=!!currentAI;
-
  // Calving नंतर पहिली Heat 60 दिवसांनी; Heat/AI नोंद होईपर्यंत बाकी.
  if(hasCalving&&!effectiveHeat&&!effectiveAI){
    items.push(dueItem(a,"First Heat",iso(dateAt(calving.date,60)),"कॅल्व्हिंगनंतर 60 दिवसांनी पहिली हिट/AI नोंदवा; नोंद होईपर्यंत बाकी"));
