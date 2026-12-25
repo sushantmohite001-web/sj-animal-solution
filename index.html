@@ -264,13 +264,22 @@ async function remindersFor(a){
  const after=(event,base)=>!!event&&!!base&&event.date>base.date;
  const hasCalving=!!calving;
  const postpartumHeat=hasCalving&&after(heat,calving);
- const postpartumAI=hasCalving&&after(ai,calving);
  const effectiveHeat=postpartumHeat?heat:null;
- const effectiveAI=postpartumAI&&(!effectiveHeat||ai.date>=effectiveHeat.date)?ai:null;
- const currentAI=ai&&(!calving||ai.date>calving.date)&&(!heat||ai.date>=heat.date)?ai:null;
- const currentPD=currentAI&&pd&&pd.date>=currentAI.date?pd:null;
+ // Find the latest AI/ET cycle directly from Breeding Details. Do not cancel its PD
+ // reminder just because a later repeat-heat event exists: PD remains due until
+ // the PD result for that same breeding cycle is entered.
+ const eligibleCycles=cycleSnap.docs.map(d=>({id:d.id,...d.data()})).filter(c=>
+   (c.serviceType==="AI"||c.serviceType==="ET") &&
+   (c.serviceDate||c.heatDate) && (!calving||(c.serviceDate||c.heatDate)>calving.date)
+ ).sort((x,y)=>(x.serviceDate||x.heatDate).localeCompare(y.serviceDate||y.heatDate));
+ const latestCycle=eligibleCycles.at(-1);
+ const currentAI=latestCycle?{date:latestCycle.serviceDate||latestCycle.heatDate,type:"AI",cycleId:latestCycle.id}:((ai&&(!calving||ai.date>calving.date))?ai:null);
+ const cyclePD=latestCycle?(ev.find(x=>x.cycleId===latestCycle.id&&x.type==="PD")||
+   (latestCycle.pdDate?{date:latestCycle.pdDate,result:latestCycle.pdResult||"",cycleId:latestCycle.id}:null)):null;
+ const currentPD=currentAI?(cyclePD||ev.filter(x=>x.type==="PD"&&x.date>=currentAI.date).at(-1)):null;
  const positive=currentPD&&isPositiveResult(currentPD.result);
  const negative=currentPD&&isNegativeResult(currentPD.result);
+ const postpartumAI=!!currentAI;
 
  // Calving नंतर पहिली Heat 60 दिवसांनी; Heat/AI नोंद होईपर्यंत बाकी.
  if(hasCalving&&!effectiveHeat&&!effectiveAI){
