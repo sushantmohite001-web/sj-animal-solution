@@ -240,8 +240,24 @@ function recurringHeatDate(baseDate){
  return dateAt(base,21*cycle);
 }
 async function remindersFor(a){
- const snap=await getDocs(collection(db,"animals",a.id,"events"));
- const ev=snap.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(x.date||"").localeCompare(y.date||""));
+ // Events are the primary timeline. Also read Breeding Details directly so older
+ // cycles still generate PD / Calving reminders even if their event copies are absent.
+ const [eventSnap,cycleSnap]=await Promise.all([
+  getDocs(collection(db,"animals",a.id,"events")),
+  getDocs(collection(db,"animals",a.id,"breedingCycles"))
+ ]);
+ const ev=eventSnap.docs.map(d=>({id:d.id,...d.data()}));
+ const hasCycleEvent=(cycleId,type)=>ev.some(x=>x.cycleId===cycleId&&x.type===type);
+ cycleSnap.docs.forEach(d=>{
+  const c=d.data(),cycleId=d.id;
+  const serviceDate=c.serviceDate||((c.serviceType==="AI"||c.serviceType==="ET")?c.heatDate:"");
+  if(c.heatDate&&!hasCycleEvent(cycleId,"Heat"))ev.push({cycleId,type:"Heat",date:c.heatDate,result:""});
+  if(serviceDate&&(c.serviceType==="AI"||c.serviceType==="ET")&&!hasCycleEvent(cycleId,"AI"))ev.push({cycleId,type:"AI",date:serviceDate,result:c.serviceType});
+  if(c.pdDate&&!hasCycleEvent(cycleId,"PD"))ev.push({cycleId,type:"PD",date:c.pdDate,result:c.pdResult||""});
+  if(c.expectedCalvingDate&&c.pdResult==="Pregnant"&&!hasCycleEvent(cycleId,"Expected Calving"))ev.push({cycleId,type:"Expected Calving",date:c.expectedCalvingDate,result:"Pregnant"});
+  if(c.actualCalvingDate&&!hasCycleEvent(cycleId,"Actual Calving"))ev.push({cycleId,type:"Actual Calving",date:c.actualCalvingDate,calfSex:c.calfSex||""});
+ });
+ ev.sort((x,y)=>(x.date||"").localeCompare(y.date||""));
  const latest=(type)=>ev.filter(x=>x.type===type).at(-1);
  const calving=latest("Actual Calving")||(a.lastCalvingDate?{date:a.lastCalvingDate,type:"Actual Calving"}:null), heat=latest("Heat"), ai=latest("AI"), pd=latest("PD"), manualExpected=latest("Expected Calving");
  const items=[];
@@ -275,13 +291,13 @@ async function remindersFor(a){
  }
  // Expected Calving च्या 3 दिवस आधी reminder सुरू; प्रत्यक्ष Calving नोंद होईपर्यंत कायम.
  if(currentAI&&positive&&!actualCalvingAfterAI(ev,currentAI)){
-   const days=a.species==="म्हैस"?310:280;
+   const days=/म्हैस|buffalo|भैस/i.test(a.species||"")?310:280;
    const expected=manualExpected&&manualExpected.date&&manualExpected.date>=currentAI.date?dateAt(manualExpected.date):dateAt(currentAI.date,days);
    items.push(dueItem(a,"Calving",iso(expected),"अपेक्षित विण्याच्या 3 दिवस आधीपासून; प्रत्यक्ष Calving नोंद होईपर्यंत बाकी."));
  }
  // Pregnant milking animals: dry-off reminder 60 days before expected calving.
  if(currentAI&&positive&&!a.isDry&&!actualCalvingAfterAI(ev,currentAI)){
-   const days=a.species==="म्हैस"?310:280;
+   const days=/म्हैस|buffalo|भैस/i.test(a.species||"")?310:280;
    const expected=manualExpected&&manualExpected.date&&manualExpected.date>=currentAI.date?dateAt(manualExpected.date):dateAt(currentAI.date,days);
    items.push(dueItem(a,"Dry Off",iso(dateAt(expected,-60)),"अपेक्षित विण्याच्या 60 दिवस आधी दूध बंद (Dry) करा."));
  }
