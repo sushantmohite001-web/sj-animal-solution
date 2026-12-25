@@ -17,8 +17,8 @@ nav{display:flex;gap:8px;flex-wrap:wrap}nav button{width:auto;flex:1;min-width:1
 .statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .stat{background:#eaf2f7;border-radius:10px;padding:12px;cursor:pointer}.stat:focus{outline:2px solid #075985}.stat b{font-size:24px;display:block}
 .pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#e0f2fe;color:#075985;font-size:12px}
-.reminder{border-left:4px solid #d97706;padding:9px 10px;margin:8px 0;background:#fffaf0;border-radius:6px}.formlines{display:grid;grid-template-columns:1fr;gap:3px}.breeding-form{grid-template-columns:1fr 1fr;gap:4px}.breeding-form label{display:grid;grid-template-columns:42% 58%;align-items:center;gap:5px;border:1px solid #dbe3ea;padding:4px;border-radius:6px}.breeding-form input,.breeding-form select{min-width:0;margin:0;padding:7px}.breeding-form label:nth-child(n+7):nth-child(-n+10){ }.formlines label{display:block;font-size:13px;color:#475569;font-weight:600}.formlines input,.formlines select{margin-top:3px}.history-row{border:1px solid #dbe3ea;border-radius:8px;padding:9px;margin:6px 0}.history-row.selected{border:2px solid #075985;background:#eff8ff}.breeding-form input[readonly]{background:#f1f5f9;color:#334155}#breedingRows table th,#breedingRows table td{padding:7px 5px;text-align:left;white-space:nowrap}#breedingRows table th{background:#eef4f8}
-@media(min-width:650px){.breeding-form{grid-template-columns:1fr 1fr}.statgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.formlines{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.reminder{border-left:4px solid #d97706;padding:9px 10px;margin:8px 0;background:#fffaf0;border-radius:6px}.formlines{display:grid;grid-template-columns:1fr;gap:3px}.breeding-form{grid-template-columns:1fr 1fr;gap:4px}.breeding-form label{display:grid;grid-template-columns:minmax(118px,34%) minmax(0,1fr);align-items:center;gap:6px;border:1px solid #dbe3ea;padding:4px 6px;border-radius:6px;min-width:0}.breeding-form input,.breeding-form select{min-width:0;margin:0;padding:7px}.breeding-form label:nth-child(n+7):nth-child(-n+10){ }.formlines label{display:block;font-size:13px;color:#475569;font-weight:600}.formlines input,.formlines select{margin-top:3px}.history-row{border:1px solid #dbe3ea;border-radius:8px;padding:9px;margin:6px 0}.history-row.selected{border:2px solid #075985;background:#eff8ff}.breeding-form input[readonly]{background:#f1f5f9;color:#334155}#breedingRows table th,#breedingRows table td{padding:7px 5px;text-align:left;white-space:nowrap}#breedingRows table th{background:#eef4f8}
+@media(min-width:650px){.breeding-form{grid-template-columns:1fr}.statgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.formlines{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -31,13 +31,13 @@ nav{display:flex;gap:8px;flex-wrap:wrap}nav button{width:auto;flex:1;min-width:1
 <p class="small">पासवर्ड कोणालाही सांगू नका.</p></section>
 <section id="app" class="hidden">
 <div class="card"><div class="row"><div style="flex:1"><b id="who"></b><div id="role" class="small"></div></div><button id="logoutBtn" class="secondary">Logout</button></div>
-<nav><button id="planTab">आजचा Action Plan</button><button id="farmersTab">Owner Details Entry</button><button id="animalsTab">पशुधन यादी</button><button id="addTab">New Animal Entry</button><button id="breedingTab">Breeding Details Entry</button><button id="bullTab">Bull Entry</button><button id="treatmentTab">Treatment Entry</button><button id="milkTab">Milk Entry</button><button id="usersTab" class="hidden">Users (Admin)</button></nav></div>
+<nav><button id="planTab">आजचा Action Plan</button><button id="farmersTab">Owner Details Entry</button><button id="addTab">New Animal Entry</button><button id="breedingTab">Breeding Details Entry</button><button id="bullTab">Bull Entry</button><button id="treatmentTab">Treatment Entry</button><button id="milkTab">Milk Entry</button><button id="animalsTab">पशुधन यादी</button><button id="usersTab" class="hidden">Users (Admin)</button></nav></div>
 <section id="actionPlan" class="card"><h2>आजचा Action Plan</h2><div class="statgrid">
 <div class="stat">Repeat Heat <b id="countHeat">0</b><span class="small">हिट तपासणी</span></div>
 <div class="stat">PD Due <b id="countPd">0</b><span class="small">गर्भ तपासणी</span></div>
 <div class="stat">Calving <b id="countCalving">0</b><span class="small">विण्याची वेळ</span></div>
 <div class="stat">Other <b id="countOther">0</b><span class="small">इतर कामे</span></div><div class="stat">Dry Off <b id="countDry">0</b><span class="small">दूध बंद करायचे</span></div></div>
-<h3>आज / मुदत संपलेले</h3><div id="dueToday"></div><h3>पुढील 7 दिवस</h3><div id="dueWeek"></div><h3>दूध बंद करायचे पशुधन (Expected Dry List)</h3><div id="dryOffList"></div><div id="actionCountDetails" class="card hidden"><div class="row"><h3 id="actionCountTitle" style="flex:1">कामासाठी पशुधन</h3><button id="closeActionCount" class="secondary" style="max-width:90px">बंद करा ✕</button></div><div id="actionCountRows"></div></div>
+<h3>आज / मुदत संपलेले</h3><div id="dueToday"></div><h3>पुढील 3 दिवसांत येणारे रिमाइंडर</h3><div id="dueWeek"></div><h3>दूध बंद करायचे पशुधन (Expected Dry List)</h3><div id="dryOffList"></div><div id="actionCountDetails" class="card hidden"><div class="row"><h3 id="actionCountTitle" style="flex:1">कामासाठी पशुधन</h3><button id="closeActionCount" class="secondary" style="max-width:90px">बंद करा ✕</button></div><div id="actionCountRows"></div></div>
 </section>
 <section id="farmers" class="card hidden"><h2>पशुधन मालक नोंदणी</h2><div class="grid"><input id="farmerName" placeholder="शेतकरी / मालकाचे नाव"><input id="farmerMobile" inputmode="numeric" maxlength="10" placeholder="मोबाईल नंबर (10 अंक)"><input id="farmerVillage" placeholder="गाव"></div><div class="row"><button id="newFarmer" class="secondary">New</button><button id="editFarmer" class="secondary" disabled>Edit</button><button id="saveFarmer">Save</button><button id="deleteFarmer" class="danger" disabled>Delete</button></div><div id="farmerMode" class="small">नवीन मालकाची नोंद भरा.</div><h3>नोंदणीकृत शेतकरी</h3><div id="farmerRows"></div></section>
 <section id="animalList" class="card hidden"><h2>पशुधन यादी</h2><input id="searchAnimals" placeholder="12 अंकी ID / नाव / मालक / मोबाईल शोधा"><select id="filterFarmer"><option value="">सर्व शेतकऱ्यांचे पशुधन</option></select><div id="animals"></div></section>
@@ -53,25 +53,25 @@ nav{display:flex;gap:8px;flex-wrap:wrap}nav button{width:auto;flex:1;min-width:1
 
 <h3>Breeding Details Entry – फॉर्म 3</h3><div class="small">Animal ID निवडल्यानंतर मालकाचे नाव व गाव आपोआप दिसेल. खालील जुन्या नोंदी पाहण्यासाठी Select करा; बदल फक्त अपूर्ण सायकलमध्ये Edit करून करा.</div><div class="formlines breeding-form"><label>Animal ID<input id="cycleAnimalId" readonly></label><label>Owner Name<input id="cycleOwnerName" readonly></label><label>Village<input id="cycleVillage" readonly></label>
 <label>Heat / AI Date<input id="cycleHeatDate" type="date"></label><label>Service<select id="serviceType"><option value="">Blank</option><option value="AI">AI</option><option value="ET">ET</option><option value="Skip">Skip</option></select></label>
-<label>AI / ET Date<input id="serviceDate" type="date"></label><label>वीर्य प्रकार<select id="semenType"><option value="">निवडा</option><option value="Regular">Regular</option><option value="Sexed">Sexed</option></select></label>
+<input id="serviceDate" type="hidden"><input id="semenType" type="hidden">
 <label>Bull Name / ID – Bull Entry मधून निवडा<select id="bullSelect"><option value="">वळू निवडा</option></select></label><input id="bullName" class="hidden" placeholder="वळूचे नाव"><input id="bullInaph" class="hidden" placeholder="INAPH ID">
-<label>Expected PD Date<input id="cycleExpectedPd" type="date" readonly></label><label>PD Date<input id="cyclePdDate" type="date"></label>
+<input id="cycleExpectedPd" type="hidden"><label>PD Date<input id="cyclePdDate" type="date"></label>
 <label>PD Result<select id="cyclePdResult"><option value="">Blank</option><option value="Pregnant">Pregnant</option><option value="MT">Empty / MT</option><option value="Abortion">Abortion</option></select></label>
-<label>Diagnosis<input id="cycleDiagnosis" placeholder="निदान"></label><label>Expected Calving Date<input id="cycleExpectedCalving" type="date"></label>
+<input id="cycleDiagnosis" type="hidden"><input id="cycleExpectedCalving" type="hidden">
 <label>Calving Entry Date<input id="cycleActualCalving" type="date"></label><label>Calving Type<select id="cycleCalvingType"><option value="">निवडा</option><option value="Normal">Normal</option><option value="Hard">Hard / कठीण</option></select></label><label>Calf Sex<select id="cycleCalfSex"><option value="">निवडा</option><option value="Female">Female / पाडी</option><option value="Male">Male / पारडा / वासरू</option></select></label>
 <label>Treatment<input id="cycleTreatment" placeholder="उपचार / Treatment"></label><input id="semenCompany" type="hidden"><input id="bullCode" type="hidden"></div>
 <style>#semenType,#serviceDate,#cycleExpectedPd,#cycleDiagnosis,#cycleExpectedCalving{display:none}</style>
-<div class="row"><button id="newCycle" class="secondary">New</button><button id="editCycle" class="secondary" disabled>Edit</button><button id="saveCycle" disabled>Save</button><button id="deleteCycle" class="danger" disabled>Delete</button></div><div id="cycleMode" class="small">New दाबून नवीन नोंद भरा.</div><div id="breedingSummary"></div><h3>मागील Breeding नोंदी</h3><div id="breedingRows"></div><h3>विण्याचा इतिहास</h3><div id="calvingHistory"></div><h3>प्रजनन नोंद (जुनी / इतर नोंदी)</h3><div class="grid">
+<div class="row"><button id="newCycle" class="secondary">New</button><button id="editCycle" class="secondary" disabled>Edit</button><button id="saveCycle" disabled>Save</button><button id="deleteCycle" class="danger" disabled>Delete</button></div><div id="cycleMode" class="small">New दाबून नवीन नोंद भरा.</div><div id="breedingSummary"></div><h3>मागील Breeding नोंदी</h3><div id="breedingRows"></div><h3>विण्याचा इतिहास</h3><div id="calvingHistory"></div><div class="hidden" id="legacyDetailExtras"><h3>प्रजनन नोंद (जुनी / इतर नोंदी)</h3><div class="grid">
 <select id="eventType"><option>Heat</option><option>AI</option><option>PD</option><option>Expected Calving</option><option>Actual Calving</option><option>Vaccination</option><option>Treatment Follow-up</option></select>
 <input id="eventDate" type="date"><input id="eventResult" placeholder="तपशील / निकाल" ><select id="pdResult" class="hidden"><option value="">निवडा (Blank)</option><option value="Pregnant">Pregnant</option><option value="MT">Empty / MT</option></select><input id="bullInfo" placeholder="वीर्य / बैल तपशील (AI साठी)"><select id="calfSex" class="hidden"><option value="">वासराचे लिंग</option><option value="Female">Female / पाडी</option><option value="Male">Male / पारडा / वासरू</option></select><input id="calfUniqueId" class="hidden" inputmode="numeric" maxlength="12" placeholder="वासराचा 12 अंकी Unique ID (आत्ताच रजिस्टर करायचा असल्यास)">
 </div><div class="row"><button id="saveEvent">नोंद Save करा</button><button id="cancelEventEdit" class="secondary hidden">Edit रद्द</button></div><div id="events"></div>
 <h3>वेतातील दूध उत्पादन / Lactation Record</h3><div class="grid"><input id="milk305Total" type="number" min="0" step="0.1" placeholder="305 दिवसांचे एकूण दूध (लिटर)"><input id="milkDaysGiven" type="number" min="0" step="1" placeholder="आतापर्यंत दूध दिलेले दिवस"></div><button id="saveLactationMilk">305 दिवस / Lactation माहिती Save करा</button><div id="lactationMilkSummary" class="animal"></div>
 <h3>स्वतःचा रिमाइंडर जोडा</h3><div class="grid"><input id="customTitle" placeholder="रिमाइंडरचे नाव"><input id="customDate" type="date"><input id="customNote" placeholder="तपशील"></div><button id="saveCustom">रिमाइंडर Save करा</button><div id="customRows"></div>
-<h3>या पशुधनाचे रिमाइंडर</h3><div id="reminders" class="small"></div>
+<h3>या पशुधनाचे रिमाइंडर</h3><div id="reminders" class="small"></div></div>
 </section>
 <section id="bullEntry" class="card hidden"><h2>Bull Entry – वळू नोंदणी</h2><p class="small">वहीतील Bull Entry प्रमाणे INAPH ID, वळूचे नाव, Company, Dam, Sire आणि आईचे दूध भरा.</p><h3>Bull Entry Form – वळू नोंदणी</h3><div class="formlines"><label>NDDB INAPH ID<input id="bullRegId" placeholder="INAPH ID"></label><label>वळूचे नाव<input id="bullRegName" placeholder="वळूचे नाव"></label><label>Company / संस्था<input id="bullRegCompany" placeholder="सीमेन कंपनी / संस्था"></label><label>वळूची आई (Dam)<input id="bullRegDam" placeholder="आईचे नाव / माहिती"></label><label>वळूचे वडील (Sire)<input id="bullRegSire" placeholder="वडिलांचे नाव / माहिती"></label><label>आईचे दूध उत्पादन (लिटर)<input id="bullRegMilk" type="number" step="0.1" placeholder="आईचे दूध"></label></div><div class="row"><button id="newBull" class="secondary">New</button><button id="editBull" class="secondary" disabled>Edit</button><button id="saveBull" disabled>Save</button><button id="deleteBull" class="danger" disabled>Delete</button></div><div id="bullMode" class="small">वळू नोंदणीसाठी New दाबा.</div><div id="bullRows"></div></section>
 <section id="treatmentEntry" class="card hidden"><h2>Treatment Entry</h2><input id="treatmentAnimalSearch" placeholder="Animal ID / नाव / मालक / मोबाईल शोधा"><div id="treatmentAnimalChoices"></div><div id="treatmentSelectedAnimal" class="small">प्रथम पशुधन निवडा.</div><h3>Treatment Form</h3><div class="formlines"><label>Owner Name<input id="treatmentOwner" readonly></label><label>Animal ID<input id="treatmentAnimalId" readonly></label><label>Temp<input id="treatmentTemp" type="number" step="0.1"></label><label>Symptoms<input id="treatmentSymptoms"></label><label>Diagnosis<input id="treatmentDiagnosis"></label><label>Treatment<input id="treatmentName"></label><label>Date<input id="treatmentDate" type="date"></label><input id="treatmentNote" class="hidden"></div><input id="treatmentCycleId" type="hidden"><div class="row"><button id="newTreatment" class="secondary">New</button><button id="editTreatment" class="secondary" disabled>Edit</button><button id="saveTreatment" disabled>Save</button><button id="deleteTreatment" class="danger" disabled>Delete</button></div><div id="treatmentMode" class="small">New दाबून उपचार नोंद करा.</div><div id="treatmentRows"></div></section>
-<section id="milkEntry" class="card hidden"><h2>Milking Entry</h2><input id="milkAnimalSearch" placeholder="Animal ID / नाव / मालक / मोबाईल शोधा"><div id="milkAnimalChoices"></div><div id="milkSelectedAnimal" class="small">प्रथम पशुधन निवडा.</div><h3>Milk Entry – वहीप्रमाणे</h3><div class="grid"><label>Animal ID<input id="milkAnimalId" readonly></label><label>Days in Milk<input id="milkDaysView" readonly></label><label>Lactation<input id="milkLactationView" readonly></label><label>Calving Date<input id="milkCalvingView" readonly></label><label>Total Milk<input id="milkTotalView" readonly></label><label>Date<input id="milkDate" type="date"></label><label>Morning<input id="milkAm" type="number" step="0.1"></label><label>Afternoon<input id="milkAfternoon" type="number" step="0.1"></label><label>Evening<input id="milkPm" type="number" step="0.1"></label><label>Fat<input id="milkFat" type="number" step="0.1"></label><label>SNF<input id="milkSnf" type="number" step="0.1"></label><label>Dry Off Status<input id="milkDryStatusView" readonly></label></div><div class="row"><button id="saveMilk">Save</button><button id="cancelMilkEdit" class="secondary hidden">Cancel Edit</button></div><div id="milkSummary"></div><div id="milkRows"></div></section>
+<section id="milkEntry" class="card hidden"><h2>Milk Entry – स्वतंत्र नोंद</h2><input id="milkAnimalSearch" placeholder="Animal ID / नाव / मालक / मोबाईल शोधा"><div id="milkAnimalChoices"></div><div id="milkSelectedAnimal" class="small">प्रथम पशुधन निवडा.</div><h3>Milk Entry – वहीप्रमाणे</h3><div class="grid"><label>Animal ID<input id="milkAnimalId" readonly></label><label>Days in Milk<input id="milkDaysView" readonly></label><label>Lactation<input id="milkLactationView" readonly></label><label>Calving Date<input id="milkCalvingView" readonly></label><label>Total Milk<input id="milkTotalView" readonly></label><label>Date<input id="milkDate" type="date"></label><label>Morning<input id="milkAm" type="number" step="0.1"></label><label>Afternoon<input id="milkAfternoon" type="number" step="0.1"></label><label>Evening<input id="milkPm" type="number" step="0.1"></label><label>Fat<input id="milkFat" type="number" step="0.1"></label><label>SNF<input id="milkSnf" type="number" step="0.1"></label><label>Dry Off Status<input id="milkDryStatusView" readonly></label></div><div class="row"><button id="saveMilk">Save</button><button id="cancelMilkEdit" class="secondary hidden">Cancel Edit</button></div><div id="milkSummary"></div><div id="milkRows"></div></section>
 <section id="adminUsers" class="card hidden"><h2>सर्व Users (Admin)</h2><div id="userRows"></div></section>
 </section></main>
 <script type="module">
@@ -256,9 +256,9 @@ async function remindersFor(a){
  const positive=currentPD&&isPositiveResult(currentPD.result);
  const negative=currentPD&&isNegativeResult(currentPD.result);
 
- // After calving: first heat reminder is 60 days after calving, and remains active until a new heat/AI is recorded.
+ // Calving नंतर पहिली Heat 60 दिवसांनी; Heat/AI नोंद होईपर्यंत बाकी.
  if(hasCalving&&!effectiveHeat&&!effectiveAI){
-   items.push(dueItem(a,"First Heat",iso(dateAt(calving.date,45)),"कॅल्व्हिंगनंतर 45 दिवसांनी पहिली हिट/AI नोंदवा; नोंद होईपर्यंत बाकी"));
+   items.push(dueItem(a,"First Heat",iso(dateAt(calving.date,60)),"कॅल्व्हिंगनंतर 60 दिवसांनी पहिली हिट/AI नोंदवा; नोंद होईपर्यंत बाकी"));
  }
  // If first heat has been recorded after calving, start the repeating 21-day heat cycle.
  if(effectiveHeat&&(!effectiveAI||effectiveHeat.date>effectiveAI.date)){
@@ -273,11 +273,11 @@ async function remindersFor(a){
  if(currentAI&&negative){
    items.push(dueItem(a,"Repeat Heat",iso(recurringHeatDate(currentPD.date)),"PD Negative / MT / Repeat – पुढील हिट/AI नोंदवा"));
  }
- // Positive result starts the calving reminder, which remains until Actual Calving is entered.
+ // Expected Calving च्या 3 दिवस आधी reminder सुरू; प्रत्यक्ष Calving नोंद होईपर्यंत कायम.
  if(currentAI&&positive&&!actualCalvingAfterAI(ev,currentAI)){
    const days=a.species==="म्हैस"?310:280;
    const expected=manualExpected&&manualExpected.date&&manualExpected.date>=currentAI.date?dateAt(manualExpected.date):dateAt(currentAI.date,days);
-   items.push(dueItem(a,"Calving",iso(expected),"PD Positive – प्रत्यक्ष कॅल्व्हिंग नोंद होईपर्यंत बाकी"));
+   items.push(dueItem(a,"Calving",iso(expected),"अपेक्षित विण्याच्या 3 दिवस आधीपासून; प्रत्यक्ष Calving नोंद होईपर्यंत बाकी."));
  }
  // Pregnant milking animals: dry-off reminder 60 days before expected calving.
  if(currentAI&&positive&&!a.isDry&&!actualCalvingAfterAI(ev,currentAI)){
@@ -299,19 +299,18 @@ async function loadActionPlan(){
   const items=(await Promise.all(allAnimals.map(remindersFor))).flat();
   const todayDate=startToday(),today=iso(todayDate),week=new Date(todayDate);
   week.setDate(week.getDate()+7);const weekEnd=iso(week);
-  const inWindow=items.filter(i=>{const d=dateAt(i.date);return d&&dateAt(d,-3)<=todayDate&&dateAt(d,3)>=todayDate;});
-  const windowIds=new Set(inWindow.map(i=>i.animalId+"|"+i.type+"|"+i.date));
-  const overdue=items.filter(i=>i.date<today&&!windowIds.has(i.animalId+"|"+i.type+"|"+i.date));
-  const current=[...new Map([...inWindow,...overdue].map(i=>[i.animalId+"|"+i.type,i])).values()];
-  const weekItems=items.filter(i=>i.date>today&&i.date<=weekEnd&&!windowIds.has(i.animalId+"|"+i.type+"|"+i.date));
-  $("countHeat").textContent=items.filter(i=>["Repeat Heat","First Heat"].includes(i.type)).length;
-  $("countPd").textContent=items.filter(i=>i.type==="PD").length;
-  $("countCalving").textContent=items.filter(i=>i.type==="Calving").length;
-  $("countOther").textContent=items.filter(i=>!["Repeat Heat","PD","Calving","Dry Off"].includes(i.type)).length;
-  const dryItems=items.filter(i=>i.type==="Dry Off");$("countDry").textContent=dryItems.length;$("dryOffList").innerHTML=dryItems.length?dryItems.sort((a,b)=>a.date.localeCompare(b.date)).map(cardForItem).join(""):"सध्या दूध बंद करायचे अपेक्षित पशुधन नाही.";
-  $("dueToday").innerHTML=current.length?current.sort((a,b)=>a.date.localeCompare(b.date)).map(cardForItem).join(""):"आजच्या ±3 दिवसांच्या मुदतीत किंवा बाकी कामे नाहीत.";
-  $("dueWeek").innerHTML=weekItems.length?weekItems.sort((a,b)=>a.date.localeCompare(b.date)).map(cardForItem).join(""):"पुढील 7 दिवसांत रिमाइंडर नाहीत.";
-  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{const a=allAnimals.find(x=>x.id===b.dataset.open);if(a){detailReturnTo="actionPlan";openAnimal(a.id,a)}});wireActionCountCards(items);
+  // Reminder window: show only from 3 days before due date. Overdue PD/Calving/First Heat/Dry Off remain until the user completes the action.
+  const activeItems=items.filter(i=>{const d=dateAt(i.date);if(!d)return false;const early=(i.type==="Repeat Heat"||i.type==="Calving")?3:0;return d<=dateAt(todayDate,early);});
+  const current=[...new Map(activeItems.filter(i=>i.date<=today).map(i=>[i.animalId+"|"+i.type,i])).values()];
+  const weekItems=items.filter(i=>(i.type==="Repeat Heat"||i.type==="Calving")&&i.date>today&&i.date<=iso(dateAt(todayDate,3))); // Heat आणि Calving फक्त 3 दिवस आधी.
+  $("countHeat").textContent=activeItems.filter(i=>["Repeat Heat","First Heat"].includes(i.type)).length;
+  $("countPd").textContent=activeItems.filter(i=>i.type==="PD").length;
+  $("countCalving").textContent=activeItems.filter(i=>i.type==="Calving").length;
+  $("countOther").textContent=activeItems.filter(i=>!["Repeat Heat","PD","Calving","Dry Off"].includes(i.type)).length;
+  const dryItems=activeItems.filter(i=>i.type==="Dry Off");$("countDry").textContent=dryItems.length;$("dryOffList").innerHTML=dryItems.length?dryItems.sort((a,b)=>a.date.localeCompare(b.date)).map(cardForItem).join(""):"सध्या दूध बंद करायचे अपेक्षित पशुधन नाही.";
+  $("dueToday").innerHTML=current.length?current.sort((a,b)=>a.date.localeCompare(b.date)).map(cardForItem).join(""):"आज देय किंवा मुदत संपलेली कामे नाहीत.";
+  $("dueWeek").innerHTML=weekItems.length?weekItems.sort((a,b)=>a.date.localeCompare(b.date)).map(cardForItem).join(""):"पुढील 3 दिवसांत रिमाइंडर नाहीत.";
+  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{const a=allAnimals.find(x=>x.id===b.dataset.open);if(a){detailReturnTo="actionPlan";openAnimal(a.id,a)}});wireActionCountCards(activeItems);
  }catch(e){status("Action Plan लोड झाला नाही: "+e.message)}
 }
 $("closeActionCount").onclick=()=>$("actionCountDetails").classList.add("hidden");
