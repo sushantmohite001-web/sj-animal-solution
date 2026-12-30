@@ -56,14 +56,14 @@ nav{display:flex;gap:8px;flex-wrap:wrap}nav button{width:auto;flex:1;min-width:1
 <input id="serviceDate" type="hidden"><input id="semenType" type="hidden">
 <label>Bull Name / ID – Bull Entry मधून निवडा<select id="bullSelect"><option value="">वळू निवडा</option></select></label><input id="bullName" class="hidden" placeholder="वळूचे नाव"><input id="bullInaph" class="hidden" placeholder="INAPH ID">
 <input id="cycleExpectedPd" type="hidden"><label>PD Date<input id="cyclePdDate" type="date"></label>
-<label>PD Result<select id="cyclePdResult"><option value="">Blank</option><option value="Pregnant">Pregnant</option><option value="MT">Empty / MT</option><option value="Abortion">Abortion</option></select></label>
+<label>PD Result<select id="cyclePdResult"><option value="">निवडा</option><option value="Pregnant">Pregnant</option><option value="MT">Empty / MT</option><option value="Abortion">Abortion</option></select></label>
 <input id="cycleDiagnosis" type="hidden"><input id="cycleExpectedCalving" type="hidden">
 <label>Calving Entry Date<input id="cycleActualCalving" type="date"></label><label>Calving Type<select id="cycleCalvingType"><option value="">निवडा</option><option value="Normal">Normal</option><option value="Hard">Hard / कठीण</option></select></label><label>Calf Sex<select id="cycleCalfSex"><option value="">निवडा</option><option value="Female">Female / पाडी</option><option value="Male">Male / पारडा / वासरू</option></select></label>
 <label>Treatment<input id="cycleTreatment" placeholder="उपचार / Treatment"></label><input id="semenCompany" type="hidden"><input id="bullCode" type="hidden"></div>
 <style>#semenType,#serviceDate,#cycleExpectedPd,#cycleDiagnosis,#cycleExpectedCalving{display:none}</style>
 <div class="row"><button id="newCycle" class="secondary">New</button><button id="editCycle" class="secondary" disabled>Edit</button><button id="saveCycle" disabled>Save</button><button id="deleteCycle" class="danger" disabled>Delete</button></div><div id="cycleMode" class="small">New दाबून नवीन नोंद भरा.</div><div id="breedingSummary"></div><h3>मागील Breeding नोंदी</h3><div id="breedingRows"></div><h3>विण्याचा इतिहास</h3><div id="calvingHistory"></div><div class="hidden" id="legacyDetailExtras"><h3>प्रजनन नोंद (जुनी / इतर नोंदी)</h3><div class="grid">
 <select id="eventType"><option>Heat</option><option>AI</option><option>PD</option><option>Expected Calving</option><option>Actual Calving</option><option>Vaccination</option><option>Treatment Follow-up</option></select>
-<input id="eventDate" type="date"><input id="eventResult" placeholder="तपशील / निकाल" ><select id="pdResult" class="hidden"><option value="">निवडा (Blank)</option><option value="Pregnant">Pregnant</option><option value="MT">Empty / MT</option></select><input id="bullInfo" placeholder="वीर्य / बैल तपशील (AI साठी)"><select id="calfSex" class="hidden"><option value="">वासराचे लिंग</option><option value="Female">Female / पाडी</option><option value="Male">Male / पारडा / वासरू</option></select><input id="calfUniqueId" class="hidden" inputmode="numeric" maxlength="12" placeholder="वासराचा 12 अंकी Unique ID (आत्ताच रजिस्टर करायचा असल्यास)">
+<input id="eventDate" type="date"><input id="eventResult" placeholder="तपशील / निकाल" ><select id="pdResult" class="hidden"><option value="">निवडा</option><option value="Pregnant">Pregnant</option><option value="MT">Empty / MT</option></select><input id="bullInfo" placeholder="वीर्य / बैल तपशील (AI साठी)"><select id="calfSex" class="hidden"><option value="">वासराचे लिंग</option><option value="Female">Female / पाडी</option><option value="Male">Male / पारडा / वासरू</option></select><input id="calfUniqueId" class="hidden" inputmode="numeric" maxlength="12" placeholder="वासराचा 12 अंकी Unique ID (आत्ताच रजिस्टर करायचा असल्यास)">
 </div><div class="row"><button id="saveEvent">नोंद Save करा</button><button id="cancelEventEdit" class="secondary hidden">Edit रद्द</button></div><div id="events"></div>
 <h3>वेतातील दूध उत्पादन / Lactation Record</h3><div class="grid"><input id="milk305Total" type="number" min="0" step="0.1" placeholder="305 दिवसांचे एकूण दूध (लिटर)"><input id="milkDaysGiven" type="number" min="0" step="1" placeholder="आतापर्यंत दूध दिलेले दिवस"></div><button id="saveLactationMilk">305 दिवस / Lactation माहिती Save करा</button><div id="lactationMilkSummary" class="animal"></div>
 <h3>स्वतःचा रिमाइंडर जोडा</h3><div class="grid"><input id="customTitle" placeholder="रिमाइंडरचे नाव"><input id="customDate" type="date"><input id="customNote" placeholder="तपशील"></div><button id="saveCustom">रिमाइंडर Save करा</button><div id="customRows"></div>
@@ -259,35 +259,25 @@ async function remindersFor(a){
  });
  ev.sort((x,y)=>(x.date||"").localeCompare(y.date||""));
  const latest=(type)=>ev.filter(x=>x.type===type).at(-1);
- const calving=latest("Actual Calving")||(a.lastCalvingDate?{date:a.lastCalvingDate,type:"Actual Calving"}:null), heat=latest("Heat"), ai=latest("AI"), pd=latest("PD"), manualExpected=latest("Expected Calving");
+ const calving=latest("Actual Calving")||(a.lastCalvingDate?{date:a.lastCalvingDate,type:"Actual Calving"}:null), heat=latest("Heat"), ai=latest("AI"), manualExpected=latest("Expected Calving");
  const items=[];
  const after=(event,base)=>!!event&&!!base&&event.date>base.date;
  const hasCalving=!!calving;
  const postpartumHeat=hasCalving&&after(heat,calving);
+ const postpartumAI=hasCalving&&after(ai,calving);
  const effectiveHeat=postpartumHeat?heat:null;
- const effectiveAI=ai&&(!calving||ai.date>calving.date)?ai:null;
- // PD clock is based on the latest AI date linked to this animal tag.
- // Merge AI event records and Breeding-cycle records; do not let Repeat Heat
- // records or an empty PD event suppress the pending PD reminder.
- const cycleRecords=cycleSnap.docs.map(d=>({id:d.id,...d.data()}));
- const aiCandidates=[];
- ev.filter(x=>x.type==="AI"&&x.date&&(!calving||x.date>calving.date)).forEach(x=>aiCandidates.push({type:"AI",date:x.date,cycleId:x.cycleId||"",result:x.result||"AI"}));
- cycleRecords.forEach(c=>{
-   const d=c.serviceDate||((c.serviceType==="AI"||c.serviceType==="ET")?c.heatDate:"");
-   if(d&&["AI","ET"].includes(c.serviceType)&&(!calving||d>calving.date))
-     aiCandidates.push({type:"AI",date:d,cycleId:c.id,result:c.serviceType});
- });
- aiCandidates.sort((x,y)=>(x.date||"").localeCompare(y.date||""));
- const currentAI=aiCandidates.at(-1)||null;
- const latestCycle=currentAI?.cycleId?cycleRecords.find(c=>c.id===currentAI.cycleId):
-   cycleRecords.filter(c=>["AI","ET"].includes(c.serviceType)&&(c.serviceDate||c.heatDate)===currentAI?.date).at(-1);
- const linkedPD=currentAI?.cycleId?ev.filter(x=>x.cycleId===currentAI.cycleId&&x.type==="PD").sort((x,y)=>(x.date||"").localeCompare(y.date||"")).at(-1):null;
- const cyclePD=latestCycle&&(latestCycle.pdDate||latestCycle.pdResult)?{date:latestCycle.pdDate||"",result:latestCycle.pdResult||"",cycleId:latestCycle.id}:null;
- const unlinkedPD=currentAI?ev.filter(x=>x.type==="PD"&&x.date&&x.date>=currentAI.date).sort((x,y)=>x.date.localeCompare(y.date)).at(-1):null;
- const currentPD=linkedPD||cyclePD||unlinkedPD||null;
- const positive=!!(currentPD&&isPositiveResult(currentPD.result));
- const negative=!!(currentPD&&isNegativeResult(currentPD.result));
- const postpartumAI=!!currentAI;
+ const effectiveAI=postpartumAI&&(!effectiveHeat||ai.date>=effectiveHeat.date)?ai:null;
+ // PD is tied to the latest AI cycle for this animal. A later Heat/Repeat Heat
+ // event must not cancel the pending 60-day PD reminder for that AI.
+ const currentAI=ai&&(!calving||ai.date>calving.date)?ai:null;
+ const pdForAI=currentAI?ev.filter(x=>x.type==="PD"&&(currentAI.cycleId?x.cycleId===currentAI.cycleId:((x.date||"")>=currentAI.date))).at(-1):null;
+ // Treat legacy literal "Blank" exactly like an unfilled PD result.
+ const pdResult=String(pdForAI?.result||"").trim();
+ const pdIsPending=!pdResult||/^blank$/i.test(pdResult);
+ const currentPD=pdForAI?{...pdForAI,result:pdIsPending?"":pdResult}:null;
+ const positive=currentPD&&isPositiveResult(currentPD.result);
+ const negative=currentPD&&isNegativeResult(currentPD.result);
+
  // Calving नंतर पहिली Heat 60 दिवसांनी; Heat/AI नोंद होईपर्यंत बाकी.
  if(hasCalving&&!effectiveHeat&&!effectiveAI){
    items.push(dueItem(a,"First Heat",iso(dateAt(calving.date,60)),"कॅल्व्हिंगनंतर 60 दिवसांनी पहिली हिट/AI नोंदवा; नोंद होईपर्यंत बाकी"));
@@ -297,7 +287,7 @@ async function remindersFor(a){
    items.push(dueItem(a,"Repeat Heat",iso(recurringHeatDate(effectiveHeat.date)),"पहिल्या हिटनंतर 21, 42, 63… दिवसांची सायकल; पुढील Heat/AI नोंद होईपर्यंत"));
  }
  // Active AI sequence: PD due 60 days after AI; repeat heat check 21-day cycle until a PD result is recorded.
- if(currentAI&&!positive&&!negative){
+ if(currentAI&&pdIsPending){
    items.push(dueItem(a,"PD",iso(dateAt(currentAI.date,60)),"AI नंतर 60 दिवसांनी PD; निकाल नोंदवेपर्यंत बाकी"));
    items.push(dueItem(a,"Repeat Heat",iso(recurringHeatDate(currentAI.date)),"AI नंतर 21, 42, 63… दिवसांनी हिट तपासा; PD निकाल येईपर्यंत"));
  }
